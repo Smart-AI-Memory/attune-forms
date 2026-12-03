@@ -13,7 +13,10 @@
       "surface": "#f8f9ff",
       "surface_raised": "#eff4ff",
       "border": "#c3c6d7",
-      "focus": "#2563eb"
+      "focus": "#2563eb",
+      "panel": "#ffffff",
+      "on_action": "#ffffff",
+      "control_border": "#8491a6"
     },
     "dark": {
       "action": "#8db2ff",
@@ -27,7 +30,10 @@
       "surface": "#0b1c30",
       "surface_raised": "#1a2d42",
       "border": "#38485d",
-      "focus": "#b4c9ff"
+      "focus": "#b4c9ff",
+      "panel": "#0f2032",
+      "on_action": "#0b1c30",
+      "control_border": "#607a96"
     }
   },
   "radius": {

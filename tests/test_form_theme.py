@@ -99,10 +99,23 @@ def _relative_luminance(hex_color: str) -> float:
 
 
 def test_dark_primary_action_meets_wcag_aa_contrast() -> None:
-    foreground = _relative_luminance(token("color.light.neutral_text"))
+    assert (
+        "color:var(--ae-action-text,#fff)"
+        in theme.CSS_BASE.split(".ae-submit {", 1)[1].split("}", 1)[0]
+    )
+    assert f"--ae-action-text:var(--on-primary,{token('color.dark.on_action')})" in theme.CSS_BASE
+    foreground = _relative_luminance(token("color.dark.on_action"))
     background = _relative_luminance(token("color.dark.action"))
     ratio = (max(foreground, background) + 0.05) / (min(foreground, background) + 0.05)
     assert ratio >= 4.5
+
+
+def test_control_boundaries_contrast_with_the_form_panel() -> None:
+    assert "border:1px solid var(--ae-control-border," in theme.CSS_INPUT
+    for scheme in ("light", "dark"):
+        border = _relative_luminance(token(f"color.{scheme}.control_border"))
+        panel = _relative_luminance(token(f"color.{scheme}.panel"))
+        assert (max(border, panel) + 0.05) / (min(border, panel) + 0.05) >= 3
 
 
 #: A selector's STYLED class: the last ``.class`` token before the rule
