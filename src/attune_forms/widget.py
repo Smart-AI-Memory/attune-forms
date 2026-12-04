@@ -60,7 +60,7 @@ def _esc(value: object) -> str:
     return escape(str(value), quote=True)
 
 
-def _list_html(q: FormQuestion, *, multi: bool) -> str:
+def _list_html(q: FormQuestion, *, multi: bool, attrs: str) -> str:
     """Render select options as an ordered/unordered selectable list.
 
     A presentation variant of SINGLE_SELECT (radios) / MULTI_SELECT
@@ -71,6 +71,7 @@ def _list_html(q: FormQuestion, *, multi: bool) -> str:
 
     Args:
         q: The select question to render.
+        attrs: Generated accessibility attributes for the enclosing group.
         multi: True for MULTI_SELECT (checkboxes), False for SINGLE_SELECT
             (radios).
 
@@ -80,7 +81,6 @@ def _list_html(q: FormQuestion, *, multi: bool) -> str:
     tag = "ol" if q.list_style == "ordered" else "ul"
     input_type = "checkbox" if multi else "radio"
     name = "" if multi else f' name="{_esc(q.id)}"'
-    role = "" if multi else ' role="radiogroup"'
     items = ""
     for opt in q.options:
         items += (
@@ -89,10 +89,11 @@ def _list_html(q: FormQuestion, *, multi: bool) -> str:
             f'value="{_esc(opt)}"{_checked(q, opt)}> '
             f"<span>{_esc(opt)}</span></label></li>"
         )
-    return f'<{tag} class="ae-list"{role}>{items}</{tag}>'
+    group_role = "group" if multi else "radiogroup"
+    return f'<div role="{group_role}"{attrs}><{tag} class="ae-list">{items}</{tag}></div>'
 
 
-def _control_decision_html(q: FormQuestion) -> str:
+def _control_decision_html(q: FormQuestion, attrs: str) -> str:
     """Render a DECISION control: recommended-first cards with notes."""
     notes = q.option_notes or {}
     cards = ""
@@ -108,10 +109,10 @@ def _control_decision_html(q: FormQuestion) -> str:
             f'value="{_esc(opt)}"{checked}>'
             f'{badge}<span class="ae-card-title">{_esc(opt)}</span>{note}</label>'
         )
-    return f'<div class="ae-cards" role="radiogroup">{cards}</div>'
+    return f'<div class="ae-cards" role="radiogroup"{attrs}>{cards}</div>'
 
 
-def _control_pushback_html(q: FormQuestion) -> str:
+def _control_pushback_html(q: FormQuestion, attrs: str) -> str:
     """Render a PUSHBACK control.
 
     Dissent framing: the agent's alternative (``recommended``) is badged
@@ -135,10 +136,10 @@ def _control_pushback_html(q: FormQuestion) -> str:
             f'value="{_esc(opt)}"{checked}>'
             f'{badge}{tag}<span class="ae-card-title">{_esc(opt)}</span>{note}</label>'
         )
-    return f'<div class="ae-cards" role="radiogroup">{cards}</div>'
+    return f'<div class="ae-cards" role="radiogroup"{attrs}>{cards}</div>'
 
 
-def _control_progress_report_html(q: FormQuestion) -> str:
+def _control_progress_report_html(q: FormQuestion, attrs: str) -> str:
     """Render PROGRESS in v5.1 "report" style: a neutral digest.
 
     Item status is a free-form category tag (no task semantics, no
@@ -178,15 +179,16 @@ def _control_progress_report_html(q: FormQuestion) -> str:
         )
     picker = (
         '<div class="ae-prog-blocked-h">Pick one to go deeper:</div>'
-        f'<div class="ae-cards" role="radiogroup">{cards}</div>'
+        f'<div class="ae-cards" role="radiogroup"{attrs}>{cards}</div>'
         if cards
         else ""
     )
     rows_html = f'<div class="ae-prog-rows">{rows}</div>' if rows else ""
-    return f'<div class="ae-progress">{rows_html}{picker}</div>'
+    group = "" if cards else f' role="group"{attrs}'
+    return f'<div class="ae-progress"{group}>{rows_html}{picker}</div>'
 
 
-def _control_progress_html(q: FormQuestion) -> str:
+def _control_progress_html(q: FormQuestion, attrs: str) -> str:
     """Render PROGRESS in the default task style.
 
     Done/in_flight items render as static rows; the blocked items
@@ -234,15 +236,16 @@ def _control_progress_html(q: FormQuestion) -> str:
         )
     picker = (
         '<div class="ae-prog-blocked-h">Blocked — pick one to tackle:</div>'
-        f'<div class="ae-cards" role="radiogroup">{cards}</div>'
+        f'<div class="ae-cards" role="radiogroup"{attrs}>{cards}</div>'
         if cards
         else ""
     )
     rows_html = f'<div class="ae-prog-rows">{rows}</div>' if rows else ""
-    return f'<div class="ae-progress">{rows_html}{picker}</div>'
+    group = "" if cards else f' role="group"{attrs}'
+    return f'<div class="ae-progress"{group}>{rows_html}{picker}</div>'
 
 
-def _control_deliberation_html(q: FormQuestion) -> str:
+def _control_deliberation_html(q: FormQuestion, attrs: str) -> str:
     """Render a DELIBERATION control.
 
     Multi-voice framing: each option card carries chips naming the
@@ -270,7 +273,7 @@ def _control_deliberation_html(q: FormQuestion) -> str:
             f'value="{_esc(opt)}"{checked}>'
             f'{badge}<span class="ae-card-title">{_esc(opt)}</span>{seats}{note}</label>'
         )
-    return f'<div class="ae-cards" role="radiogroup">{cards}</div>'
+    return f'<div class="ae-cards" role="radiogroup"{attrs}>{cards}</div>'
 
 
 def _detail_html(text: str, cls: str) -> str:
@@ -292,7 +295,7 @@ def _detail_html(text: str, cls: str) -> str:
     return f'<span class="{cls}">{_esc(text)}</span>'
 
 
-def _control_triage_html(q: FormQuestion) -> str:
+def _control_triage_html(q: FormQuestion, attrs: str) -> str:
     """Render a TRIAGE control: one row per item, each row its own
     disposition radiogroup.
 
@@ -325,10 +328,10 @@ def _control_triage_html(q: FormQuestion) -> str:
             f'<div class="ae-triage-opts" role="radiogroup" '
             f'aria-label="{_esc(label)}">{opts}</div></div>'
         )
-    return f'<div class="ae-triage">{rows}</div>'
+    return f'<div class="ae-triage" role="group"{attrs}>{rows}</div>'
 
 
-def _control_confirm_html(q: FormQuestion) -> str:
+def _control_confirm_html(q: FormQuestion, attrs: str) -> str:
     """Render a CONFIRM control: consequences preview + two-way gate.
 
     The consequences render first, each with its severity visibly
@@ -357,11 +360,11 @@ def _control_confirm_html(q: FormQuestion) -> str:
     return (
         f'<div class="ae-gate"><div class="ae-gate-h">If approved:</div>'
         f"{rows}"
-        f'<div class="ae-gate-opts" role="radiogroup">{opts}</div></div>'
+        f'<div class="ae-gate-opts" role="radiogroup"{attrs}>{opts}</div></div>'
     )
 
 
-def _control_ranking_html(q: FormQuestion) -> str:
+def _control_ranking_html(q: FormQuestion, attrs: str) -> str:
     """Render a RANKING control: a ranked list plus an unranked pool.
 
     Two lists, no drag dependency (spec R3): every option starts in the
@@ -406,7 +409,7 @@ def _control_ranking_html(q: FormQuestion) -> str:
     pool = "".join(row(opt) for opt in q.options if opt not in proposed)
     badge = '<span class="ae-rank-sug">proposed</span>' if proposed else ""
     return (
-        f'<div class="ae-rank" data-rank-n="{slots}">'
+        f'<div class="ae-rank" data-rank-n="{slots}" role="group"{attrs}>'
         f'<div class="ae-rank-h">Ranked <span class="ae-rank-count">{len(proposed)}</span>'
         f"/{slots}{badge}</div>"
         f'<ol class="ae-rank-ranked">{ranked}</ol>'
@@ -415,7 +418,7 @@ def _control_ranking_html(q: FormQuestion) -> str:
     )
 
 
-def _control_assumption_review_html(q: FormQuestion) -> str:
+def _control_assumption_review_html(q: FormQuestion, attrs: str) -> str:
     """Render an ASSUMPTION_REVIEW control: one row per inferred
     assumption, each a fixed accept / edit / reject radiogroup with an
     inline replacement-text input that the script reveals when "edit" is
@@ -459,40 +462,40 @@ def _control_assumption_review_html(q: FormQuestion) -> str:
             f'<input type="text" data-control class="ae-input ae-assume-edit" '
             f'value="{_esc(label)}" aria-label="Replacement text for {_esc(label)}"></div>'
         )
-    return f'<div class="ae-triage">{rows}</div>'
+    return f'<div class="ae-triage" role="group"{attrs}>{rows}</div>'
 
 
-def _control_multi_select_html(q: FormQuestion) -> str:
+def _control_multi_select_html(q: FormQuestion, attrs: str) -> str:
     """Render MULTI_SELECT: a list_style list, or plain checkboxes."""
     if q.list_style:
-        return _list_html(q, multi=True)
+        return _list_html(q, multi=True, attrs=attrs)
     boxes = "".join(
         f'<label class="ae-check"><input type="checkbox" data-control '
         f'value="{_esc(opt)}"{_checked(q, opt)}> {_esc(opt)}</label>'
         for opt in q.options
     )
-    return f'<div class="ae-checks">{boxes}</div>'
+    return f'<div class="ae-checks" role="group"{attrs}>{boxes}</div>'
 
 
-def _control_single_select_html(q: FormQuestion) -> str:
+def _control_single_select_html(q: FormQuestion, attrs: str) -> str:
     """Render SINGLE_SELECT: a list_style list, or a native <select>."""
     if q.list_style:
-        return _list_html(q, multi=False)
+        return _list_html(q, multi=False, attrs=attrs)
     opts = '<option value="">— choose —</option>' + "".join(
         f'<option value="{_esc(opt)}"{_selected(q, opt)}>{_esc(opt)}</option>' for opt in q.options
     )
-    return f'<select data-control class="ae-input">{opts}</select>'
+    return f'<select data-control class="ae-input"{attrs}>{opts}</select>'
 
 
-def _control_boolean_html(q: FormQuestion) -> str:
+def _control_boolean_html(q: FormQuestion, attrs: str) -> str:
     """Render BOOLEAN as a Yes/No <select>."""
     opts = '<option value="">—</option>' + "".join(
         f'<option value="{_esc(o)}"{_selected(q, o)}>{_esc(o)}</option>' for o in BOOLEAN_OPTIONS
     )
-    return f'<select data-control class="ae-input">{opts}</select>'
+    return f'<select data-control class="ae-input"{attrs}>{opts}</select>'
 
 
-def _control_number_html(q: FormQuestion) -> str:
+def _control_number_html(q: FormQuestion, attrs: str) -> str:
     """Render NUMBER with min/max bounds mirrored onto native attrs."""
     bounds = ""
     if q.minimum is not None:
@@ -500,29 +503,27 @@ def _control_number_html(q: FormQuestion) -> str:
     if q.maximum is not None:
         bounds += f' max="{_esc(q.maximum)}"'
     default = f' value="{_esc(q.default)}"' if q.default is not None else ""
-    return f'<input type="number" step="any" data-control class="ae-input"{bounds}{default}>'
+    return f'<input type="number" step="any" data-control class="ae-input"{attrs}{bounds}{default}>'
 
 
-def _control_date_html(q: FormQuestion) -> str:
+def _control_date_html(q: FormQuestion, attrs: str) -> str:
     """Render DATE as a native date input."""
     default = f' value="{_esc(q.default)}"' if q.default is not None else ""
-    return f'<input type="date" data-control class="ae-input"{default}>'
+    return f'<input type="date" data-control class="ae-input"{attrs}{default}>'
 
 
-def _control_textarea_html(q: FormQuestion) -> str:
+def _control_textarea_html(q: FormQuestion, attrs: str) -> str:
     """Render TEXTAREA with max_length mirrored onto native attrs."""
     maxlen = f' maxlength="{_esc(q.max_length)}"' if q.max_length else ""
     default = _esc(q.default) if q.default is not None else ""
-    return (
-        f'<textarea data-control class="ae-input ae-textarea" rows="3"{maxlen}>{default}</textarea>'
-    )
+    return f'<textarea data-control class="ae-input ae-textarea" rows="3"{attrs}{maxlen}>{default}</textarea>'
 
 
-def _control_text_input_html(q: FormQuestion) -> str:
+def _control_text_input_html(q: FormQuestion, attrs: str) -> str:
     """Render TEXT_INPUT — also the fallback for any other type."""
     maxlen = f' maxlength="{_esc(q.max_length)}"' if q.max_length else ""
     default = f' value="{_esc(q.default)}"' if q.default is not None else ""
-    control = f'<input type="text" data-control class="ae-input"{maxlen}{default}>'
+    control = f'<input type="text" data-control class="ae-input"{attrs}{maxlen}{default}>'
     if not q.path_kind:
         return control
     control = control.replace("ae-input", "ae-input ae-path-value", 1)
@@ -536,14 +537,14 @@ def _control_text_input_html(q: FormQuestion) -> str:
     return (
         f'<div class="ae-path-control">{control}'
         f'<button type="button" class="ae-path-open" data-path-open>Browse…</button></div>'
-        f'<div class="ae-path-dialog" role="dialog" aria-modal="true" hidden>'
+        f'<div class="ae-path-dialog" role="dialog" aria-modal="true" hidden aria-label="Choose a project {kind}">'
         f'<div class="ae-path-panel"><div class="ae-path-head">'
         f'<div class="ae-path-title"><strong>Choose a project {kind}</strong>'
         f"<span>Paths are relative to the project root</span></div>"
         f'<button type="button" class="ae-path-close" data-path-close '
         f'aria-label="Close">×</button></div>'
         f'<div class="ae-path-search"><input type="search" '
-        f'class="ae-input ae-path-filter" data-path-filter '
+        f'class="ae-input ae-path-filter" data-path-filter aria-label="Filter project paths" '
         f'placeholder="Filter project paths…"></div>'
         f'<div class="ae-path-list">{choices}{empty}</div></div></div>'
     )
@@ -553,7 +554,7 @@ def _control_text_input_html(q: FormQuestion) -> str:
 #: ``_control_html`` (it branches further on ``progress_style``); any
 #: type not present here falls back to ``_control_text_input_html``,
 #: matching the original's unconditional TEXT_INPUT tail.
-_CONTROL_RENDERERS: dict[QuestionType, Callable[[FormQuestion], str]] = {
+_CONTROL_RENDERERS: dict[QuestionType, Callable[[FormQuestion, str], str]] = {
     QuestionType.DECISION: _control_decision_html,
     QuestionType.PUSHBACK: _control_pushback_html,
     QuestionType.DELIBERATION: _control_deliberation_html,
@@ -570,7 +571,7 @@ _CONTROL_RENDERERS: dict[QuestionType, Callable[[FormQuestion], str]] = {
 }
 
 
-def _control_html(q: FormQuestion) -> str:
+def _control_html(q: FormQuestion, attrs: str) -> str:
     """Render the input control for one question (no label/wrapper).
 
     Every control carries ``data-control`` so the submit script can find
@@ -580,17 +581,18 @@ def _control_html(q: FormQuestion) -> str:
 
     Args:
         q: The question to render a control for.
+        attrs: Generated label and description attributes for its control or group.
 
     Returns:
         An HTML fragment for the control.
     """
     if q.type == QuestionType.PROGRESS:
         return (
-            _control_progress_report_html(q)
+            _control_progress_report_html(q, attrs)
             if q.progress_style == "report"
-            else _control_progress_html(q)
+            else _control_progress_html(q, attrs)
         )
-    return _CONTROL_RENDERERS.get(q.type, _control_text_input_html)(q)
+    return _CONTROL_RENDERERS.get(q.type, _control_text_input_html)(q, attrs)
 
 
 #: Per-type ``data-collect`` mode: HOW the submit script reads a field's
@@ -641,7 +643,7 @@ def _selected(q: FormQuestion, opt: str) -> str:
     return " selected" if q.default is not None and opt == q.default else ""
 
 
-def _field_html(q: FormQuestion) -> str:
+def _field_html(q: FormQuestion, field_id: str) -> str:
     """Render one labelled field (label + optional help + control).
 
     For a DECISION question a ``rationale`` callout ("why this
@@ -649,8 +651,24 @@ def _field_html(q: FormQuestion) -> str:
     the same callout is headed "Why I'd push back"; for a PROGRESS report
     it is headed "Summary".
     """
-    req = '<span class="ae-req" title="required">*</span>' if q.required else ""
-    help_html = f'<div class="ae-help">{_esc(q.help_text)}</div>' if q.help_text else ""
+    mode = _collect_mode(q)
+    has_required_state = mode in ("value", "checked-one")
+    req = ""
+    if q.required:
+        hidden = ' aria-hidden="true"' if has_required_state else ""
+        req = f'<span class="ae-req" title="required"{hidden}>*</span>'
+    if mode == "value":
+        label = f'<label class="ae-label" for="{field_id}">{_esc(q.text)}{req}</label>'
+        attrs = f' id="{field_id}"'
+    else:
+        label = f'<div class="ae-label" id="{field_id}-label">{_esc(q.text)}{req}</div>'
+        attrs = f' aria-labelledby="{field_id}-label"'
+    if q.required and has_required_state:
+        attrs += ' aria-required="true"'
+    help_html = ""
+    if q.help_text:
+        attrs += f' aria-describedby="{field_id}-help"'
+        help_html = f'<div class="ae-help" id="{field_id}-help">{_esc(q.help_text)}</div>'
     rationale_h = _esc(RATIONALE_HEADERS.get(q.type, "Why"))
     rationale_html = (
         f'<div class="ae-rationale"><span class="ae-rationale-h">{rationale_h}</span>'
@@ -672,10 +690,9 @@ def _field_html(q: FormQuestion) -> str:
     required_attr = ' data-required="1"' if q.required else ""
     return (
         f'<div class="ae-field" data-fid="{_esc(q.id)}" '
-        f'data-ftype="{_esc(q.type.value)}" data-collect="{_collect_mode(q)}"'
+        f'data-ftype="{_esc(q.type.value)}" data-collect="{mode}"'
         f"{inferred_attr}{required_attr}>"
-        f'<label class="ae-label">{_esc(q.text)}{req}</label>'
-        f"{help_html}{inferred_html}{_control_html(q)}{rationale_html}</div>"
+        f"{label}{help_html}{inferred_html}{_control_html(q, attrs)}{rationale_html}</div>"
     )
 
 
@@ -817,7 +834,9 @@ def form_to_widget_html(
     form_id = f"attune-elicit-form-{sfx}"
     intro = f'<p class="ae-msg">{_esc(message)}</p>' if message else ""
     desc = f'<p class="ae-desc">{_esc(form.description)}</p>' if form.description else ""
-    fields = "".join(_field_html(q) for q in form.questions)
+    fields = "".join(
+        _field_html(q, f"ae-field-{sfx}-{index}") for index, q in enumerate(form.questions)
+    )
     css = _needed_css(form).replace("#attune-elicit-form", f"#{form_id}")
 
     # Fully-inferred forms are confirmations, not questions: the agent
@@ -892,6 +911,8 @@ def form_to_widget_html(
         if include_title
         else ""
     )
+    heading = title_html + intro + desc
+    heading_html = f'<header class="ae-heading">{heading}</header>' if heading else ""
     consequence_html = (
         f'<p class="ae-submit-consequence">{_esc(submit_consequence)}</p>'
         if submit_consequence
@@ -919,8 +940,8 @@ def form_to_widget_html(
     html = f"""<form id="{form_id}" data-form-title="{_esc(submit_title or form.title)}" data-submit-consequence="{_esc(submit_consequence)}">
 <style>
 {css}</style>
-{title_html}
-{intro}{desc}{confirm_html}
+{heading_html}
+{confirm_html}
 {fields}
 {consequence_html}
 <button type="button" id="ae-submit-{sfx}" class="ae-submit"{workspace_action_attr}>{_esc(button_label)}</button>

@@ -494,15 +494,15 @@ def test_version_one_default_rendering_bytes_are_pinned() -> None:
         form_to_widget_html(form, instance_id="compat-form"),
         form_to_markdown(form),
     )
-    # Only the per-display telemetry envelope is new; preserve the original
-    # signed-base hashes for all UI/control bytes and the other surfaces.
+    # Pin the widget presentation and Markdown snapshots independently.
+    # The telemetry join token is unique to each display.
     rendered = tuple(
         re.sub(r'      instance_id: "[a-f0-9]{32}",\n', "", value) for value in rendered
     )
     assert tuple(sha256(value.encode()).hexdigest() for value in rendered) == (
-        "c5d34815e48efc95b51b1f93f1639c0d57916f7f1e85261a7b7aa70714f2d736",
+        "dbc5ddbe3a8cf24fda26e11b1e2e21da862b2b5b40211444aac5a1f70f8bd74b",
         "062d00bc6d2fb186498ac9927f730d3e5c0bc75c3e028d93a8076d1a45adaf42",
-        "34dc6d7d9f742a8beef0fc86255ad7e74e6a36c8f692369d2481321a114b1b45",
+        "8c34996aa5854e2c918102072bde3acdfbaa82d50233ba6c3db06e2b08debf37",
         "4d19c915b09c4822bcffd1dfb9c81b74dd86e562d6090c5b223a329c5cb043e3",
     )
 
