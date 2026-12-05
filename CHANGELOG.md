@@ -6,7 +6,13 @@ follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.18.0] — 2026-12-04
+
 ### Added
+
+- `attune-forms-rsi start` saves reference images and a baseline preview of
+  the stored templates and the all-controls form. Use `attune-forms-rsi
+  iterate` to record a subsequent preview and review notes alongside it.
 
 - **Two more claim-drift gates** (`tests/test_docs_drift.py`). The README's
   test-count claim is checked against pytest's COLLECTED total — it had
@@ -31,6 +37,10 @@ follow [SemVer](https://semver.org/).
   five later versions.
 
 ### Changed
+
+- Form panels, fields, and selected cards share updated styles. Explicit
+  host themes take precedence over system appearance, and visible labels
+  and help text identify the controls they describe.
 
 - **`docs/stability.md` records that a `<1.0` upper bound is not
   protection.** Pre-1.0 minors may change provisional surface and remove
