@@ -381,6 +381,30 @@ to map raw host answers back to option ids.
   `DO_NOT_TRACK=1` or `ATTUNE_FORMS_TELEMETRY=0`. Nothing is ever
   phoned home.
 
+## Review the forms against another Attune interface
+
+Run `python -m pip install -e .` from your source checkout so each recursive
+self-improvement (RSI) review renders your current edits. Capture
+light and dark screenshots of the Attune interface you want the forms to match.
+Before editing, save a baseline in a new directory and open the review:
+
+```console
+attune-forms-rsi start forms-review --reference light.png --reference dark.png --open
+```
+
+Compare the reference screenshots with the production widget previews, including
+the built-in reference form. Check field spacing, selected options, and keyboard
+focus in each theme at desktop and narrow widths. Edit the form styles, then
+capture the result with a note about what you observed and changed:
+
+```console
+attune-forms-rsi iterate forms-review --note "Increased the spacing between field groups to match the workspace." --open
+```
+
+Repeat `iterate` after each change. Each round saves a new local review page with
+the baseline, current preview, and a link to the previous review. Open either
+preview on its own to test the full-width layout and submit an example.
+
 ## Host integration seams
 
 Workflow-bound intake templates need two host hooks:

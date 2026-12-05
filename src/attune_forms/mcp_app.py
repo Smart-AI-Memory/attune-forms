@@ -19,6 +19,8 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
+from attune_forms.theme import host_palette_css
+
 MCP_APPS_EXTENSION = "io.modelcontextprotocol/ui"
 MCP_APP_MIME_TYPE = "text/html;profile=mcp-app"
 MCP_APP_RESOURCE_URI = "ui://attune-forms/dynamic-surface/v1"
@@ -106,6 +108,8 @@ _MCP_APP_HTML = r"""<!doctype html>
   <title>Attune dynamic surface</title>
   <style>
     :root { color-scheme: light dark; }
+    :root[data-theme="light"] { __ATTUNE_LIGHT_PALETTE__ }
+    :root[data-theme="dark"] { __ATTUNE_DARK_PALETTE__ }
     html, body { margin: 0; padding: 0; }
     body {
       background: var(--color-background-primary, transparent);
@@ -194,6 +198,7 @@ _MCP_APP_HTML = r"""<!doctype html>
       if (!context || typeof context !== 'object') return;
       if (context.theme === 'dark' || context.theme === 'light') {
         document.documentElement.style.colorScheme = context.theme;
+        document.documentElement.dataset.theme = context.theme;
       }
       var variables = context.styles && context.styles.variables;
       if (variables && typeof variables === 'object') {
@@ -441,7 +446,11 @@ _MCP_APP_HTML = r"""<!doctype html>
   }());
   </script>
 </body>
-</html>"""
+</html>""".replace(
+    "__ATTUNE_LIGHT_PALETTE__", host_palette_css("light")
+).replace(
+    "__ATTUNE_DARK_PALETTE__", host_palette_css("dark")
+)
 
 
 __all__ = [
