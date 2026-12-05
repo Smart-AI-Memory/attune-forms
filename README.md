@@ -263,6 +263,10 @@ machine at once (a `pip` install, a `uvx` cache entry per resolved
 version), so check the one your host actually launched rather than the
 one on your `PATH`.
 
+## Development environment
+
+Use the CPython 3.12 patch in `.python-version` for local development. From the repository root, run `uv venv --seed` to create the environment. The install requirements for the published package are listed in `pyproject.toml`.
+
 ## The grammar
 
 Beyond the plain field types (text, single/multi select, boolean,
