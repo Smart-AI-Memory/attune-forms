@@ -15,6 +15,13 @@ either direction.
 The full argument: ["A Communication Grammar for AI
 Agents"](https://www.linkedin.com/pulse/communication-grammar-ai-agents-patrick-roebuck-sutse).
 
+## What's new in 0.18.0
+
+Use `attune-forms-rsi start` to capture a local visual-review baseline and
+`attune-forms-rsi iterate` to record another round alongside it. The form
+renderer also honors explicit host themes and associates visible field
+labels and help text with their controls.
+
 ## What's new in 0.17.0
 
 - **The `AskUserQuestion` profile declares the multi-select escaping it
@@ -211,13 +218,13 @@ version to hold still.
 The constraint goes inside the `--from` spec, not after the entry point:
 
 ```bash
-pip install 'attune-forms==0.17.0'
-uvx --from 'attune-forms[mcp]==0.17.0' attune-forms-mcp
-codex mcp add attune-forms -- uvx --from 'attune-forms[mcp]==0.17.0' attune-forms-mcp
+pip install 'attune-forms==0.18.0'
+uvx --from 'attune-forms[mcp]==0.18.0' attune-forms-mcp
+codex mcp add attune-forms -- uvx --from 'attune-forms[mcp]==0.18.0' attune-forms-mcp
 ```
 
 ```json
-{"mcpServers": {"attune-forms": {"command": "uvx", "args": ["--from", "attune-forms[mcp]==0.17.0", "attune-forms-mcp"]}}}
+{"mcpServers": {"attune-forms": {"command": "uvx", "args": ["--from", "attune-forms[mcp]==0.18.0", "attune-forms-mcp"]}}}
 ```
 
 **The Claude Code plugin cannot be pinned durably.** Its `.mcp.json`
@@ -232,7 +239,7 @@ of installing the plugin — register the pinned server yourself and copy
 the skill from the repository, exactly as the Codex path above does:
 
 ```bash
-claude mcp add attune-forms -- uvx --from 'attune-forms[mcp]==0.17.0' attune-forms-mcp
+claude mcp add attune-forms -- uvx --from 'attune-forms[mcp]==0.18.0' attune-forms-mcp
 ```
 
 Pinning is the supported way to hold behavior still. `attune-forms`
@@ -377,6 +384,30 @@ to map raw host answers back to option ids.
 - **Telemetry** — local-only surface-decision log, disabled via
   `DO_NOT_TRACK=1` or `ATTUNE_FORMS_TELEMETRY=0`. Nothing is ever
   phoned home.
+
+## Review the forms against another Attune interface
+
+Run `python -m pip install -e .` from your source checkout so each recursive
+self-improvement (RSI) review renders your current edits. Capture
+light and dark screenshots of the Attune interface you want the forms to match.
+Before editing, save a baseline in a new directory and open the review:
+
+```console
+attune-forms-rsi start forms-review --reference light.png --reference dark.png --open
+```
+
+Compare the reference screenshots with the production widget previews, including
+the built-in reference form. Check field spacing, selected options, and keyboard
+focus in each theme at desktop and narrow widths. Edit the form styles, then
+capture the result with a note about what you observed and changed:
+
+```console
+attune-forms-rsi iterate forms-review --note "Increased the spacing between field groups to match the workspace." --open
+```
+
+Repeat `iterate` after each change. Each round saves a new local review page with
+the baseline, current preview, and a link to the previous review. Open either
+preview on its own to test the full-width layout and submit an example.
 
 ## Host integration seams
 

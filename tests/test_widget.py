@@ -8,6 +8,9 @@ sentinel postback payload, and the sendPrompt wiring.
 from __future__ import annotations
 
 import re
+from html.parser import HTMLParser
+
+import pytest
 
 from attune_forms import (
     WIDGET_RESPONSE_MARKER,
@@ -84,6 +87,68 @@ class TestStructure:
         html = _render([{"id": "goal", "text": "Goal?", "type": "text_input"}])
         assert 'data-fid="goal"' in html
         assert 'data-ftype="text_input"' in html
+
+
+class _Elements(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.tags = []
+        self.feed(html)
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+
+    def matching(self, **attrs):
+        return [a for _, a in self.tags if all(a.get(k) == v for k, v in attrs.items())]
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        {"type": "text_input"},
+        {"type": "text_input", "path_kind": "file", "path_options": ["main.py"]},
+        {"type": "textarea"},
+        {"type": "number"},
+        {"type": "date"},
+        {"type": "boolean"},
+        {"type": "single_select", "options": ["A", "B"]},
+    ],
+)
+def test_native_control_has_a_local_label_and_help(field):
+    source = {"id": 'untrusted " key', "text": "Release notes?", "help_text": "Include <fixes>."}
+    form = form_from_dict({"title": "T", "fields": [{**source, **field}]})
+    ids = set()
+    for instance in ("first", "second"):
+        dom = _Elements(form_to_widget_html(form, instance_id=instance))
+        (label,) = dom.matching(**{"class": "ae-label"})
+        (control,) = dom.matching(id=label["for"])
+        (help_text,) = dom.matching(**{"class": "ae-help"})
+        assert "data-control" in control
+        assert control["aria-required"] == "true"
+        assert control["aria-describedby"] == help_text["id"]
+        assert not ids.intersection((control["id"], help_text["id"]))
+        ids.update((control["id"], help_text["id"]))
+
+
+@pytest.mark.parametrize(
+    ("field", "role"),
+    [
+        ({"type": "multi_select", "options": ["A", "B"]}, "group"),
+        ({"type": "multi_select", "options": ["A", "B"], "list_style": "ordered"}, "group"),
+        ({"type": "single_select", "options": ["A", "B"], "list_style": "unordered"}, "radiogroup"),
+        ({"type": "decision", "options": ["A", "B"], "recommended": "A"}, "radiogroup"),
+        ({"type": "assumption_review", "assumptions": [{"label": "Assumption A"}]}, "group"),
+    ],
+)
+def test_choice_group_has_field_name_and_preserves_item_labels(field, role):
+    html = _render([{"id": "choice", "text": "Choose", "help_text": "Read each option.", **field}])
+    dom = _Elements(html)
+    (label,) = dom.matching(**{"class": "ae-label"})
+    (help_text,) = dom.matching(**{"class": "ae-help"})
+    (group,) = dom.matching(role=role, **{"aria-labelledby": label["id"]})
+    assert group["aria-describedby"] == help_text["id"]
+    if field["type"] == "assumption_review":
+        assert len(dom.matching(role="radiogroup", **{"aria-label": "Assumption A"})) == 1
 
 
 class TestControls:

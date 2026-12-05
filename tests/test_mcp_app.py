@@ -162,6 +162,7 @@ const parent = {{
 global.document = {{
   getElementById: function (id) {{ return id === 'attune-app-status' ? status : surface; }},
   documentElement: {{
+    dataset: {{}},
     scrollWidth: 640,
     scrollHeight: 480,
     style: {{ colorScheme: '', setProperty: function () {{}} }}

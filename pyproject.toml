@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "attune-forms"
-version = "0.17.0"
+version = "0.18.0"
 description = "Dynamic forms and command workspaces: validated multi-surface interaction documents for AI agents"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -38,6 +38,7 @@ dev = [
 [project.scripts]
 attune-forms-mcp = "attune_forms.mcp_server:main"
 attune-forms-preview = "attune_forms.preview:main"
+attune-forms-rsi = "attune_forms.rsi:main"
 
 [project.urls]
 Homepage = "https://github.com/Smart-AI-Memory/attune-forms"
