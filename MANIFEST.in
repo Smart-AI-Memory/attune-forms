@@ -1,0 +1,8 @@
+include docs/stability.md
+include tests/__init__.py tests/conftest.py
+include tests/fixtures/__init__.py tests/fixtures/workspace_showcase.py
+include tests/data/stable-behavior.json tests/data/legacy-mcp-batches-0.18.0.json
+
+# These suites use repository-only research inputs or test the checkout's documentation and plugins.
+exclude tests/test_interaction_benchmark_*.py tests/test_outcome_*.py
+exclude tests/test_agents_skill_mirror.py tests/test_docs_drift.py tests/test_docs_flows.py tests/test_version_sync.py

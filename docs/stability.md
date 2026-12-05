@@ -7,6 +7,19 @@ behavior throughout 1.x. Both deprecated helpers and the MCP
 their existing behavior throughout 1.x. The earliest release that could
 remove them is 2.0.0.
 
+## Check compatibility from a source distribution
+
+From the extracted source directory, install the test dependencies with
+`python -m pip install ".[dev]"`. Run the public API, behavior, and MCP
+compatibility checks from that directory.
+
+```console
+python -m pytest tests/test_stability.py tests/test_behavior_record.py tests/test_mcp_host_question.py
+```
+
+Use a checkout of the release tag for the full repository suite, including
+the research benchmarks and checks covering repository documentation and plugins.
+
 ## Why tiers
 
 The following measurements describe the 2026-09-08 assessment of 139 public
@@ -115,8 +128,7 @@ never sooner than **two minors and 90 days**.
    PUBLIC name so `record_digest` and any compatibility contract hold,
    and allowlist the private body.
 3. Name the replacement in the warning text and the changelog.
-4. Add a `### Deprecated` changelog section. The changelog has never had
-   one; the first deprecation creates it.
+4. List the affected names under `### Deprecated` in that release's changelog.
 
 **What it must not do.** Change behavior at the same time. A deprecated
 name keeps working exactly as it did until it is removed.
@@ -158,26 +170,19 @@ that costs everyone and helps nobody, and it doubles the tested paths
 for every behavior it guards. Install-to-working in one step is worth
 protecting.
 
-**What this narrows.** Say it plainly rather than let a reader assume
-otherwise: *stable* here guarantees the **name, signature and documented
-contract** — not that observable behavior never improves. A stable
-function may route differently, choose a different surface, or render
-different bytes in a new release. Callers who need a frozen behavior pin
-a version; that is what pinning is for.
+A stable function can improve its implementation, select a different
+valid rendering surface, or produce different HTML within its documented
+contract. Consumers that need identical output can pin a specific version.
 
-**The one exception — irreversibility.** A behavior change to stable
-surface needs an opt-in period only when a consumer cannot recover from
-it by their own action:
+In 1.x, an opt-in can introduce a separate behavior while existing
+callers keep the documented path. Removing a documented stable output,
+field, or event requires a major release. This also applies to the
+documented `batches` field retained under the 1.x compatibility policy.
 
-- it writes or migrates persisted data in a shape older versions cannot
-  read;
-- it removes an output, field or event a caller could be reading;
-- it causes an external effect that cannot be undone by pinning back.
-
-A change that merely produces a *different but equally valid* result —
-the 0.15.0 router flip is the worked example — ships on by default with
-no flag. Different is not worse, and gating it would have kept the
-better host integration away from nearly everyone.
+An irreversible external effect or a migration that older versions cannot
+read requires an opt-in before it affects a consumer's existing data.
+A change that preserves the documented contract and is reversible can
+ship on by default.
 
 **What every behavior change to stable surface owes instead**, in place
 of a flag:
@@ -224,7 +229,7 @@ These may change in any release, including a patch:
   active profile can carry the form. It also returns the documented
   `batches` field for existing hosts, including when the host profile
   cannot carry the form. The host escaping trial established
-  `escaping="none"`. See the [host question probe](probes/host-question-escaping-2026-09-08.md).
+  `escaping="none"`. See the [host question probe](https://github.com/Smart-AI-Memory/attune-forms/blob/v0.17.0/docs/probes/host-question-escaping-2026-09-08.md).
 - The initial proposal called for demonstrating a removal. The adopted
   policy preserves both deprecated helpers and the legacy MCP response
   through 1.x because consumers still use them. Attune AI 16.4.0 imports

@@ -14,6 +14,8 @@ and the typed `answers` path.
 from __future__ import annotations
 
 import asyncio
+import json
+from pathlib import Path
 
 import pytest
 
@@ -109,16 +111,15 @@ def test_render_still_returns_the_deprecated_batches_key():
 
 
 def test_legacy_batches_cover_the_entire_form_when_host_question_cannot():
-    fields = [{**FORM["fields"][0], "id": f"q{i}", "text": f"Question {i}?"} for i in range(1, 6)]
+    # Captured from the public 0.18.0 MCP handler with this form.
+    path = Path(__file__).parent / "data" / "legacy-mcp-batches-0.18.0.json"
+    fixture = json.loads(path.read_text(encoding="utf-8"))
 
-    result = render({"form": {**FORM, "fields": fields}})
+    result = render({"form": fixture["form"]})
 
     assert result["success"]
     assert result["host_question_admissible"] is False
-    assert [[question["question"] for question in batch] for batch in result["batches"]] == [
-        ["Question 1?", "Question 2?", "Question 3?", "Question 4?"],
-        ["Question 5?"],
-    ]
+    assert result["batches"] == fixture["batches"]
 
 
 def test_an_inadmissible_form_is_named_not_truncated():
