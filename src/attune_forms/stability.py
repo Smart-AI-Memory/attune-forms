@@ -1,17 +1,14 @@
 """Which public names attune-forms promises, and how strongly.
 
-The package exports 139 names. Promising all of them equally would be
-a promise the project cannot keep: the form core has been unchanged
-since v0.1.0, while the host-parity machinery grew by 40 names in the
-two releases before this one. This module says which is which, and a
-test fails closed if a new export is added without a tier.
+The 1.0 release classifies 139 public exports. Each export belongs to
+one tier. The manifest and its tests keep new exports accountable to
+the published compatibility policy.
 
 Three tiers, defined in ``docs/stability.md``:
 
 ``STABLE``
-    Signature and documented behavior change only through a deprecation
-    cycle; removal only in a major version. Every name here first
-    shipped on or before v0.10.0 and has not changed since.
+    Signatures and documented behavior are compatible throughout 1.x.
+    Incompatible changes and removals require a major release.
 
 ``PROVISIONAL``
     Real, supported, and covered by tests, but the shape is still
@@ -20,8 +17,8 @@ Three tiers, defined in ``docs/stability.md``:
     here, and is promoted only after a recorded soak.
 
 ``DEPRECATED``
-    Scheduled for removal, with a named replacement and the earliest
-    version that may remove it. Still works until then.
+    Retained for compatibility, with a replacement and an earliest
+    possible removal version. Both 1.0 deprecated helpers work through 1.x.
 
 :func:`stability_report` is the gate: every name in the package's
 ``__all__`` carries exactly one tier, and every tiered name is actually
@@ -196,33 +193,28 @@ PROVISIONAL: tuple[str, ...] = (
     "workspace_to_headless",  # v0.14.0
 )
 
-#: Names scheduled for removal.
+#: Deprecated names with their earliest possible removal versions.
 DEPRECATED: tuple[Deprecation, ...] = (
     Deprecation(
         name="form_to_askuserquestion",
         since="0.16.0",
-        not_before="0.18.0",
+        not_before="2.0.0",
         replacement="form_to_host_question",
         reason=(
             "The compatibility-only projection predates the host-question "
             "profile. It flattens a form against a fixed contract id instead "
             "of a declared profile, and cannot report admissibility or retain "
-            "answer bindings. The registry already marks it "
-            "compatibility_only; this schedules the removal while it is still "
-            "a minor-version change."
+            "answer bindings. Existing callers use the batched projection."
         ),
     ),
     Deprecation(
         name="is_trivial_form",
         since="0.16.0",
-        not_before="0.18.0",
+        not_before="2.0.0",
         replacement="select_form_surface",
         reason=(
-            "0.15.0 stopped routing on triviality, so this answers a "
-            "question nothing asks any more. It stayed exported to avoid "
-            "breaking a caller mid-release. Deprecating it now costs a "
-            "minor; promoting it instead would commit a major to removing "
-            "a function the router no longer consults."
+            "The router has used surface selection since 0.15.0. "
+            "Existing callers can still check the original triviality predicate."
         ),
     ),
 )

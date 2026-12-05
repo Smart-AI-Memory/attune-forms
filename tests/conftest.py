@@ -58,7 +58,7 @@ def _isolate_attune_home(tmp_path, monkeypatch):
 #: package's own deprecations into errors, so anything NOT listed here
 #: fails the moment it touches deprecated surface. The list should reach
 #: empty when `form_to_askuserquestion` and `is_trivial_form` are removed
-#: (no earlier than 0.18.0); a stale entry is caught below.
+#: (2.0.0 at the earliest). A test checks for stale entries.
 EXERCISES_DEPRECATED_SURFACE = frozenset(
     {
         "test_assumption_review_construct",

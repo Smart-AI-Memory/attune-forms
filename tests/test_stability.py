@@ -114,11 +114,14 @@ def test_the_router_is_provisional_until_its_default_settles():
         assert classify(name) == "provisional", name
 
 
-def test_the_vestigial_router_helper_is_deprecated_not_promised():
-    # 0.15.0 stopped routing on triviality. Promoting is_trivial_form
-    # would commit a major version to removing a function the router no
-    # longer consults; deprecating it now costs a minor.
-    assert classify("is_trivial_form") == "deprecated"
+@pytest.mark.parametrize("name", ["form_to_askuserquestion", "is_trivial_form"])
+def test_legacy_helpers_are_available_throughout_1x(name):
+    from attune_forms import bridge
+
+    assert classify(name) == "deprecated"
+    assert getattr(bridge, name) is getattr(attune_forms, name)
+    entry = next(item for item in DEPRECATED if item.name == name)
+    assert int(entry.not_before.split(".")[0]) >= 2
 
 
 def test_the_workspace_vocabulary_is_stable():

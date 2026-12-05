@@ -6,6 +6,20 @@ follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-04
+
+### Changed
+
+- Adopted the [1.x stability policy](docs/stability.md). The signatures
+  and documented behavior of the 46 stable exports are covered throughout
+  1.x. The 91 provisional exports can change in a minor release with a
+  changelog entry.
+- Extended compatibility for `form_to_askuserquestion`, `is_trivial_form`,
+  and the `batches` field of `elicitation_render_form` through 1.x.
+  Existing callers can keep their imports and response handling. For new
+  host integrations, use the profile-aware question renderer and surface
+  selector. The earliest possible removal is 2.0.0.
+
 ## [0.18.0] — 2026-12-04
 
 ### Added
