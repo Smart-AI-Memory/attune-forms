@@ -1265,7 +1265,7 @@ def is_trivial_form(form: FormSchema) -> bool:
     .. deprecated:: 0.16.0
        0.15.0 stopped routing on triviality, so this answers a question
        nothing asks. Use :func:`select_form_surface` for the routing
-       decision. Scheduled for removal no earlier than 0.18.0; see
+       decision. Supported throughout 1.x. See
        :data:`attune_forms.stability.DEPRECATED`.
 
 
@@ -1286,9 +1286,8 @@ def is_trivial_form(form: FormSchema) -> bool:
         True if the form can go to ``AskUserQuestion`` with no loss.
     """
     warnings.warn(
-        "is_trivial_form is deprecated since 0.16.0 and will be removed no "
-        "earlier than 0.18.0; the router stopped consulting it in 0.15.0 — "
-        "use select_form_surface for the routing decision.",
+        "is_trivial_form is deprecated since 0.16.0 and supported throughout 1.x. "
+        "Use select_form_surface for the routing decision.",
         DeprecationWarning,
         stacklevel=2,
     )
@@ -1630,7 +1629,7 @@ def form_to_askuserquestion(form: FormSchema, batch_size: int = 4) -> list[list[
        which checks admissibility against a declared host profile and
        retains the answer bindings needed to decode the reply. This
        projection flattens against a fixed contract id and can do
-       neither. Scheduled for removal no earlier than 0.18.0; see
+       neither. Supported throughout 1.x. See
        :data:`attune_forms.stability.DEPRECATED`.
 
     The behavior is unchanged — a deprecation is a schedule, not a
@@ -1639,9 +1638,8 @@ def form_to_askuserquestion(form: FormSchema, batch_size: int = 4) -> list[list[
     remaining caller, which cannot act on a warning about itself.
     """
     warnings.warn(
-        "form_to_askuserquestion is deprecated since 0.16.0 and will be "
-        "removed no earlier than 0.18.0; use form_to_host_question, which "
-        "checks admissibility and retains answer bindings.",
+        "form_to_askuserquestion is deprecated since 0.16.0 and supported throughout 1.x. "
+        "Use form_to_host_question to check admissibility and retain answer bindings.",
         DeprecationWarning,
         stacklevel=2,
     )

@@ -15,6 +15,20 @@ either direction.
 The full argument: ["A Communication Grammar for AI
 Agents"](https://www.linkedin.com/pulse/communication-grammar-ai-agents-patrick-roebuck-sutse).
 
+## What's new in 1.0.0
+
+The 1.x compatibility policy covers 46 stable Python exports, including
+`FormSchema`, `form_from_dict`, and `collect_form_response`. You can rely
+on their signatures and documented behavior across 1.x releases. The
+91 provisional exports can change in a minor release with a changelog entry.
+See the [stability policy](https://github.com/Smart-AI-Memory/attune-forms/blob/main/docs/stability.md) for the full contract.
+
+If you use `form_to_askuserquestion`, `is_trivial_form`, or the `batches`
+field returned by the MCP tool `elicitation_render_form`, your existing
+calls continue to work throughout 1.x. For new integrations, use
+`select_form_surface` to choose a rendering surface and
+`form_to_host_question` when the host profile can represent the form.
+
 ## What's new in 0.18.0
 
 Use `attune-forms-rsi start` to capture a local visual-review baseline and
@@ -57,7 +71,7 @@ labels and help text with their controls.
   readable diff rather than a flipped hash — and it digests the contract,
   not the paint: a CSS change provably does not move it.
 - **First deprecations.** `form_to_askuserquestion` and `is_trivial_form`
-  now warn, naming their replacements; removal no earlier than 0.18.0.
+  began warning in 0.16.0. The 1.x policy retains both helpers.
 - **A running server can say which version it is.** The MCP handshake
   reported the SDK's version under this package's name; it now reports its
   own. Pinning is documented for every install path.
@@ -218,13 +232,13 @@ version to hold still.
 The constraint goes inside the `--from` spec, not after the entry point:
 
 ```bash
-pip install 'attune-forms==0.18.0'
-uvx --from 'attune-forms[mcp]==0.18.0' attune-forms-mcp
-codex mcp add attune-forms -- uvx --from 'attune-forms[mcp]==0.18.0' attune-forms-mcp
+pip install 'attune-forms==1.0.0'
+uvx --from 'attune-forms[mcp]==1.0.0' attune-forms-mcp
+codex mcp add attune-forms -- uvx --from 'attune-forms[mcp]==1.0.0' attune-forms-mcp
 ```
 
 ```json
-{"mcpServers": {"attune-forms": {"command": "uvx", "args": ["--from", "attune-forms[mcp]==0.18.0", "attune-forms-mcp"]}}}
+{"mcpServers": {"attune-forms": {"command": "uvx", "args": ["--from", "attune-forms[mcp]==1.0.0", "attune-forms-mcp"]}}}
 ```
 
 **The Claude Code plugin cannot be pinned durably.** Its `.mcp.json`
@@ -239,7 +253,7 @@ of installing the plugin — register the pinned server yourself and copy
 the skill from the repository, exactly as the Codex path above does:
 
 ```bash
-claude mcp add attune-forms -- uvx --from 'attune-forms[mcp]==0.18.0' attune-forms-mcp
+claude mcp add attune-forms -- uvx --from 'attune-forms[mcp]==1.0.0' attune-forms-mcp
 ```
 
 Pinning is the supported way to hold behavior still. `attune-forms`

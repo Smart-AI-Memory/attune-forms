@@ -1,0 +1,112 @@
+{
+  "form": {
+    "title": "Review a release",
+    "description": "Choose how to review it.",
+    "fields": [
+      {
+        "id": "branch",
+        "type": "single_select",
+        "text": "Which branch?",
+        "options": [
+          "Main",
+          "Release"
+        ],
+        "default": "Release",
+        "help_text": "Choose the branch to review."
+      },
+      {
+        "id": "platforms",
+        "type": "multi_select",
+        "text": "Which platforms?",
+        "options": [
+          "Linux",
+          "macOS",
+          "Windows"
+        ]
+      },
+      {
+        "id": "notes",
+        "type": "text_input",
+        "text": "Any notes?",
+        "default": "Check the previews."
+      },
+      {
+        "id": "level",
+        "type": "single_select",
+        "text": "Which review level?",
+        "options": [
+          "Quick",
+          "Full"
+        ]
+      },
+      {
+        "id": "owner",
+        "type": "single_select",
+        "text": "Who reviews?",
+        "options": [
+          "Author",
+          "Peer"
+        ]
+      }
+    ]
+  },
+  "batches": [
+    [
+      {
+        "question_id": "branch",
+        "question": "Which branch?",
+        "type": "single_select",
+        "options": [
+          "Main",
+          "Release"
+        ],
+        "default": "Release",
+        "help_text": "Choose the branch to review."
+      },
+      {
+        "question_id": "platforms",
+        "question": "Which platforms?",
+        "type": "multi_select",
+        "options": [
+          "Linux",
+          "macOS",
+          "Windows"
+        ],
+        "default": null,
+        "help_text": null
+      },
+      {
+        "question_id": "notes",
+        "question": "Any notes?",
+        "type": "text_input",
+        "options": [],
+        "default": "Check the previews.",
+        "help_text": null
+      },
+      {
+        "question_id": "level",
+        "question": "Which review level?",
+        "type": "single_select",
+        "options": [
+          "Quick",
+          "Full"
+        ],
+        "default": null,
+        "help_text": null
+      }
+    ],
+    [
+      {
+        "question_id": "owner",
+        "question": "Who reviews?",
+        "type": "single_select",
+        "options": [
+          "Author",
+          "Peer"
+        ],
+        "default": null,
+        "help_text": null
+      }
+    ]
+  ]
+}

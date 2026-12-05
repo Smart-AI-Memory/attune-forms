@@ -7,14 +7,15 @@ projection, so the bindings AF-2 retains had no consumer on the wire.
 These tests cover the wiring in both directions — the projection out,
 and a raw host reply decoded back through bindings the server re-derives
 rather than trusts the host to return. They also pin the parts that must
-NOT change: `batches` is still returned (the tool description and the
-skill both promise it, and it retires with `form_to_askuserquestion` no
-earlier than 0.18.0), and the typed `answers` path is untouched.
+stay compatible throughout 1.x, including the legacy `batches` response
+and the typed `answers` path.
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
+from pathlib import Path
 
 import pytest
 
@@ -103,12 +104,22 @@ def test_render_returns_the_route_active_projection():
 
 
 def test_render_still_returns_the_deprecated_batches_key():
-    # The tool description and plugin/skills/forms/SKILL.md both promise
-    # `batches`. It retires with form_to_askuserquestion, not before.
     result = render({"form": FORM})
 
     assert "batches" in result
     assert result["batches"][0][0]["question"] == "Which approach?"
+
+
+def test_legacy_batches_cover_the_entire_form_when_host_question_cannot():
+    # Captured from the public 0.18.0 MCP handler with this form.
+    path = Path(__file__).parent / "data" / "legacy-mcp-batches-0.18.0.json"
+    fixture = json.loads(path.read_text(encoding="utf-8"))
+
+    result = render({"form": fixture["form"]})
+
+    assert result["success"]
+    assert result["host_question_admissible"] is False
+    assert result["batches"] == fixture["batches"]
 
 
 def test_an_inadmissible_form_is_named_not_truncated():

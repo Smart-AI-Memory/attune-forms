@@ -276,8 +276,8 @@ path.
    says what the host cannot carry; use the widget or portable markdown
    instead of flattening it yourself.
 
-   `batches` is still returned for now but is **deprecated** (removal no
-   earlier than 0.18.0). If you use it, map each batched payload to your
+   The deprecated `batches` field stays available throughout 1.x.
+   If you use it, map each batched payload to your
    host's question tool (or plain prose):
    recommendation-first ordering, `multi_select` → multi-select,
    constructs → single-select with the recommended option first and

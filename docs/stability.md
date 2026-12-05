@@ -1,11 +1,29 @@
 # Stability policy
 
-**Status: draft, unratified.** The tier assignments in
-`attune_forms.stability` are a proposal until the chair rules on them.
+The 1.0 public API includes 46 stable exports, 91 provisional exports, and
+two deprecated helpers. The stable tier covers signatures and documented
+behavior throughout 1.x. Both deprecated helpers and the MCP
+`elicitation_render_form` response field `batches` remain available with
+their existing behavior throughout 1.x. The earliest release that could
+remove them is 2.0.0.
+
+## Check compatibility from a source distribution
+
+From the extracted source directory, install the test dependencies with
+`python -m pip install ".[dev]"`. Run the public API, behavior, and MCP
+compatibility checks from that directory.
+
+```console
+python -m pytest tests/test_stability.py tests/test_behavior_record.py tests/test_mcp_host_question.py
+```
+
+Use a checkout of the release tag for the full repository suite, including
+the research benchmarks and checks covering repository documentation and plugins.
 
 ## Why tiers
 
-attune-forms exports 139 public names. They have not aged alike:
+The following measurements describe the 2026-09-08 assessment of 139 public
+names. They have not aged alike:
 
 | | |
 |---|---|
@@ -32,7 +50,7 @@ choosing a tier.
 |---|---:|---|---|
 | **Stable** | 46 | Signature and documented behavior | Deprecation cycle; removal only in a major |
 | **Provisional** | 91 | Works, tested, supported | May change or be removed in any minor, with a changelog entry |
-| **Deprecated** | 2 | Still works until `not_before` | Removal at or after the declared version |
+| **Deprecated** | 2 | Retained throughout 1.x | Earliest possible removal is 2.0.0 |
 
 **Stable** means: the form core (models, bridge, the four renderers,
 markdown ingestion, templates, intake, tokens) first shipped on or
@@ -42,22 +60,22 @@ the workspace vocabulary, promoted by chair ruling (below).
 **Provisional** is not second-class. It is the honest label for surface
 that is real and supported but whose shape is still settling — the
 interaction profiles, the renderer registry, the host-question line and
-its adapter, the canonical fixtures, the workspace vocabulary. New
-surface always starts here.
+its adapter, and the canonical fixtures. New surface starts here.
 
 **Deprecated** holds two names. `form_to_askuserquestion` is the
 compatibility-only projection superseded by `form_to_host_question`.
 `is_trivial_form` is vestigial: 0.15.0 stopped routing on triviality, so
-it answers a question nothing asks. Both are scheduled rather than
-removed, and both still work.
+it answers a question the router no longer asks. Both remain available
+throughout 1.x. The documented `batches` key returned by
+`elicitation_render_form` is retained for the same period.
 
 ### Notable assignments
 
 - `select_form_surface`, `needs_widget` — the router changed its default
-  in 0.15.0 (admissible forms now go to the host's own control), and
-  `handle_render_form` still does not call the new path. A behavior one
-  release old, whose replacement is not yet reachable, cannot be
-  promised.
+  in 0.15.0 (admissible forms now go to the host's own control). The MCP
+  render handler now looks up the route-active `form.host_question` target
+  and returns its host-question projection when admissible. Both names
+  remain provisional.
 - `workspace_to_headless` — v0.14.0. The promotion covered the workspace
   *vocabulary*, not every projection of it.
 - `template_example_slots` — v0.13.0, still under soak.
@@ -88,7 +106,7 @@ A deprecation is a commitment, so it carries one:
 Deprecation(
     name="form_to_askuserquestion",
     since="0.16.0",        # the changelog that announced it
-    not_before="0.18.0",   # earliest version that may remove it
+    not_before="2.0.0",    # earliest possible removal under the 1.x contract
     replacement="form_to_host_question",
     reason="...",          # why, not just what
 )
@@ -110,8 +128,7 @@ never sooner than **two minors and 90 days**.
    PUBLIC name so `record_digest` and any compatibility contract hold,
    and allowlist the private body.
 3. Name the replacement in the warning text and the changelog.
-4. Add a `### Deprecated` changelog section. The changelog has never had
-   one; the first deprecation creates it.
+4. List the affected names under `### Deprecated` in that release's changelog.
 
 **What it must not do.** Change behavior at the same time. A deprecated
 name keeps working exactly as it did until it is removed.
@@ -153,26 +170,19 @@ that costs everyone and helps nobody, and it doubles the tested paths
 for every behavior it guards. Install-to-working in one step is worth
 protecting.
 
-**What this narrows.** Say it plainly rather than let a reader assume
-otherwise: *stable* here guarantees the **name, signature and documented
-contract** — not that observable behavior never improves. A stable
-function may route differently, choose a different surface, or render
-different bytes in a new release. Callers who need a frozen behavior pin
-a version; that is what pinning is for.
+A stable function can improve its implementation, select a different
+valid rendering surface, or produce different HTML within its documented
+contract. Consumers that need identical output can pin a specific version.
 
-**The one exception — irreversibility.** A behavior change to stable
-surface needs an opt-in period only when a consumer cannot recover from
-it by their own action:
+In 1.x, an opt-in can introduce a separate behavior while existing
+callers keep the documented path. Removing a documented stable output,
+field, or event requires a major release. This also applies to the
+documented `batches` field retained under the 1.x compatibility policy.
 
-- it writes or migrates persisted data in a shape older versions cannot
-  read;
-- it removes an output, field or event a caller could be reading;
-- it causes an external effect that cannot be undone by pinning back.
-
-A change that merely produces a *different but equally valid* result —
-the 0.15.0 router flip is the worked example — ships on by default with
-no flag. Different is not worse, and gating it would have kept the
-better host integration away from nearly everyone.
+An irreversible external effect or a migration that older versions cannot
+read requires an opt-in before it affects a consumer's existing data.
+A change that preserves the documented contract and is reversible can
+ship on by default.
 
 **What every behavior change to stable surface owes instead**, in place
 of a flag:
@@ -187,14 +197,9 @@ of a flag:
    the current release — a stale pin teaches a reader to hold the wrong
    version.
 
-**A `<1.0` upper bound is not protection.** Pre-1.0 minors may change
-provisional surface and may remove deprecated names, so a constraint like
-`attune-forms>=0.15.0,<1.0` resolves a breaking 0.x release exactly as
-happily as a safe one — it reads protective and is not. A consumer that
-needs protection pins an exact version or a patch range (`~=0.17.0`).
-Such a bound also will not resolve 1.0.0 when it arrives, so it has to
-change for the 1.0 line regardless. attune-ai carries exactly this shape
-today (2026-09-08).
+A dependency range ending in `<1.0` selects only 0.x releases. To hold
+an installation at an exact version, use the README's pinned examples.
+To allow only fixes on the 1.0 line, use the patch range `~=1.0.0`.
 
 Provisional surface owes only the changelog entry. That is what the tier
 buys.
@@ -214,27 +219,25 @@ These may change in any release, including a patch:
   package root.
 - The MCP tool result payloads beyond the documented keys.
 
-## Entry criteria for 1.0
+## How the 1.0 contract was established
 
-Not yet met. In order:
+- The tier assignments cover every name in the package's public exports.
+  The 0.16.0, 0.17.0, and 0.18.0 releases span September 8 to December 4,
+  2026. They share the same set of 46 stable names. The digest measures
+  membership. Separate tests exercise the stable behavior.
+- The MCP render handler returns the host-question projection when the
+  active profile can carry the form. It also returns the documented
+  `batches` field for existing hosts, including when the host profile
+  cannot carry the form. The host escaping trial established
+  `escaping="none"`. See the [host question probe](https://github.com/Smart-AI-Memory/attune-forms/blob/v0.17.0/docs/probes/host-question-escaping-2026-09-08.md).
+- The initial proposal called for demonstrating a removal. The adopted
+  policy preserves both deprecated helpers and the legacy MCP response
+  through 1.x because consumers still use them. Attune AI 16.4.0 imports
+  both helpers and uses the batched projection to drive its question tool.
 
-- [ ] Finish AF-2: merge the consuming adapter, wire the MCP tools to the
-      route-active `form.host_question` target, retire
-      `form_to_askuserquestion`.
-- [x] Resolve `escaping_verified` — trialled 2026-09-08 and the claim was
-      DELETED, not confirmed: the host escapes nothing, so the profile now
-      declares `escaping="none"` (verified as such). Evidence:
-      `docs/probes/host-question-escaping-2026-09-08.md`.
-- [ ] Run one deprecation end to end. Declared and warning as of
-      0.16.0; the cycle is demonstrated only once a removal lands.
-- [x] Document a pinned install — README "Pinning a version", gated
-      against pyproject (2026-09-08). The observable-difference changelog
-      rule for stable surface is adopted in this document; it is a
-      practice, proved only by being followed.
-- [ ] Soak: three consecutive releases and 30 days with no change to the
-      stable surface digest.
-- [x] Promote what has earned it — `workspace_*` promoted 2026-09-08.
+### Upgrading a dependent package
 
-Only then does `Development Status :: 5 - Production/Stable` describe
-something true. Until then Beta is not underselling the library; it is
-the accurate label for a surface that grew 241% last month.
+Harness 1.9.0 requires exactly Forms 0.17.0. Attune AI 16.4.0 requires
+Forms `>=0.17.0,<0.18`. Both projects must update their constraints and
+qualify their own releases before their normal installations can use
+Forms 1.0.

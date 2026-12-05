@@ -427,8 +427,8 @@ def tool_definitions(*, mcp_apps: bool = False) -> list[types.Tool]:
                 "naming what it cannot carry — never a silent truncation. "
                 "Send a raw reply back through elicitation_collect_response "
                 "as 'host_response' and it is decoded through the retained "
-                "bindings. 'batches' is still returned but DEPRECATED "
-                "(removal no earlier than 0.18.0); prefer host_question. "
+                "bindings. The 'batches' field is DEPRECATED and returned throughout 1.x. "
+                "Prefer host_question for new integrations. "
                 "Returns {success: false, problems} so you re-fix the "
                 "definition. Pass either 'form' or 'template' + 'slots' "
                 "(a stored template, cast server-side)."
@@ -617,11 +617,8 @@ async def handle_render_form(args: dict[str, Any]) -> dict[str, Any]:
         "success": True,
         "title": form.title,
         "description": form.description,
-        # DEPRECATED alongside form_to_askuserquestion itself (removal no
-        # earlier than 0.18.0). Kept because the tool description and the
-        # skill both promise this key; retiring a documented contract
-        # needs its own cycle. The private alias keeps the server from
-        # warning users about its own internal choice.
+        # Existing hosts consume these batches throughout 1.x, including
+        # when the host profile cannot represent the whole form.
         "batches": _form_to_askuserquestion(form),
     }
     profile = _host_question_profile()
