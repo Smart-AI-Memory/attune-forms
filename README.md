@@ -179,7 +179,7 @@ and serves six MCP tools — `elicitation_render_form`,
 `elicitation_ask`, `elicitation_render_workspace`, and
 `elicitation_collect_workspace_action` — from this package.
 
-The plugin starts the bundled Python entry point with `uv run --locked`.
+The plugin starts the bundled Python entry point with `uv run --frozen`.
 The lockfile records exact package versions and wheel hashes from PyPI.
 On first use, uv needs access to those wheels. It uses an installed
 Python interpreter and a temporary environment. If a verified wheel is
