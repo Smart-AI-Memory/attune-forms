@@ -1,0 +1,33 @@
+# Attune Forms
+
+Use Attune Forms in Claude Code to collect related decisions in a single
+form and validate the answers. For example, ask Claude to prepare a
+release review with a choice of release channel, a verification checklist,
+and an optional note. You can also use a decision card to compare
+options or a progress report to choose which blocker to address.
+
+Install Python 3.10 or later and
+[uv](https://docs.astral.sh/uv/getting-started/installation/). Make
+them available on the path that Claude Code uses. Add the marketplace
+and install the plugin.
+
+```sh
+claude plugin marketplace add Smart-AI-Memory/attune-forms
+claude plugin install attune-forms@attune-forms
+```
+
+At startup, `uv run --locked` runs the bundled `server/main.py` entry
+point in a temporary environment. The bundled `server/uv.lock` records
+the exact Forms release, dependencies and SHA-256 wheel hashes. The
+first launch needs access to the locked PyPI wheels. Later launches
+can reuse the uv cache. Use an approved cache or the standalone MCP
+installation if your organization restricts PyPI access. The launcher
+disables source builds and interpreter downloads. A stale lock or
+unavailable compatible wheel stops startup. The MCP initialization
+response reports the running Forms version in `serverInfo.version`.
+
+Hosts with MCP Apps support can display an interactive widget. Other
+hosts can use native questions for forms they can represent, or present
+the questions in Markdown. See the
+[Forms documentation](https://github.com/Smart-AI-Memory/attune-forms)
+for the supported fields and rendering options.

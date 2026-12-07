@@ -4,8 +4,8 @@
 SKILL.md`` is its projection for agents that read the ``.agents/``
 convention (Antigravity, Codex inside a checkout). The README's Codex
 and generic-MCP install lines must name the real console script, the
-real extra, and the plugin's own ``.mcp.json`` verbatim — a renamed
-script or a hand-edited JSON block would instruct users into a 404.
+real extra, and the standalone server command. Claude Code expands its
+plugin root and launches a bundled project. Other hosts use uvx.
 """
 
 from __future__ import annotations
@@ -35,11 +35,15 @@ def test_readme_codex_install_names_real_script_and_extra() -> None:
     assert "plugin/skills/forms/SKILL.md -o ~/.codex/skills/forms/SKILL.md" in _README
 
 
-def test_readme_generic_mcp_json_is_the_plugin_mcp_json_verbatim() -> None:
-    server = json.loads((_ROOT / "plugin" / ".mcp.json").read_text(encoding="utf-8"))
-    server = server["mcpServers"]["attune-forms"]
+def test_readme_generic_mcp_json_pins_the_standalone_server() -> None:
+    version = re.search(r'^version = "([^"]+)"$', _PYPROJECT, re.M).group(1)
     blocks = re.findall(r"```json\n(\{\"mcpServers\".*?)\n```", _README, re.S)
     assert blocks, "README lost its generic MCP-client JSON block"
     assert any(
-        json.loads(b)["mcpServers"]["attune-forms"] == server for b in blocks
-    ), "README's MCP JSON drifted from plugin/.mcp.json"
+        json.loads(block)["mcpServers"]["attune-forms"]
+        == {
+            "command": "uvx",
+            "args": ["--from", f"attune-forms[mcp]=={version}", "attune-forms-mcp"],
+        }
+        for block in blocks
+    )

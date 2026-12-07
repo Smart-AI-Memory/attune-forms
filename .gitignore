@@ -9,3 +9,4 @@ build/
 .attune/
 coverage.json
 uv.lock
+!plugin/server/uv.lock
