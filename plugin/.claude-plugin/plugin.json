@@ -8,6 +8,9 @@
     "email": "admin@smartaimemory.com"
   },
   "homepage": "https://github.com/Smart-AI-Memory/attune-forms",
+  "documentationUrl": "https://github.com/Smart-AI-Memory/attune-forms/blob/main/README.md",
+  "supportUrl": "https://smartaimemory.com/contact/",
+  "privacyPolicyUrl": "https://smartaimemory.com/privacy/",
   "repository": "https://github.com/Smart-AI-Memory/attune-forms",
   "license": "Apache-2.0",
   "keywords": [

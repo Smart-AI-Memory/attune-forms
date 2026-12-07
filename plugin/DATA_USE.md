@@ -1,5 +1,9 @@
 # Claude plugin data and permissions
 
+See the publisher’s [Privacy Policy](https://smartaimemory.com/privacy/) for
+Smart AI Memory’s privacy practices. This guide describes the data the local
+Forms plugin handles.
+
 Attune Forms runs a local MCP server. The host sends form definitions and
 responses to the server over standard input and output. The server returns
 rendered forms and validated answers to that host. When Forms asks a question
@@ -33,6 +37,18 @@ does not contain the user's answers. When the journal reaches 5 MiB, Forms
 moves it to a dated sibling and starts a new journal. With logging enabled,
 Forms can also write `telemetry/keyboard_hint_shown` when it first shows a
 keyboard-mode hint.
+
+## Retention and removal
+
+Turning off logging stops new journal entries. It leaves the current log and
+any rotated logs in place. Forms does not expire them on a timer. To remove
+local records, stop the server and delete `telemetry/form_events.jsonl` and
+its dated `form_events.YYYY-MM-DD.jsonl` or `form_events.YYYY-MM-DD.N.jsonl`
+siblings from the state directory shown above. To reset the one-time keyboard
+hint, also delete `telemetry/keyboard_hint_shown`. Leave other files in the
+state directory intact. Restart with logging disabled if you want to keep it
+off. These steps affect only Forms files on this machine. The current host
+manages any separate conversation history.
 
 ## Directory icon
 
