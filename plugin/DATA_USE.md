@@ -8,8 +8,10 @@ user's response.
 
 Forms requires no API key, account, or OAuth connection. The plugin manifest
 lists the publisher's public contact email. The Forms tools do not use that
-address to authenticate. Installing the Python runtime can require a download
-from a package index. The Forms tools do not send telemetry to a remote service.
+address to authenticate. Claude Code supplies `${CLAUDE_PLUGIN_ROOT}` to
+locate the bundled server. On first launch, uv can download the locked
+Python wheels from PyPI. The Forms tools do not send telemetry to a remote
+service.
 
 ## Local settings and files
 

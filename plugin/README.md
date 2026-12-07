@@ -31,3 +31,6 @@ hosts can use native questions for forms they can represent, or present
 the questions in Markdown. See the
 [Forms documentation](https://github.com/Smart-AI-Memory/attune-forms)
 for the supported fields and rendering options.
+
+Read [Data and permissions](DATA_USE.md) to see which local settings the
+server reads, where it keeps its event journal, and how to turn off logging.
