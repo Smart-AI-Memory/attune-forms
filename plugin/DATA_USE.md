@@ -1,0 +1,36 @@
+# Claude plugin data and permissions
+
+Attune Forms runs a local MCP server. The host sends form definitions and
+responses to the server over standard input and output. The server returns
+rendered forms and validated answers to that host. When Forms asks a question
+through native MCP elicitation, the current host displays it and returns the
+user's response.
+
+Forms requires no API key, account, or OAuth connection. The plugin manifest
+lists the publisher's public contact email. The Forms tools do not use that
+address to authenticate. Installing the Python runtime can require a download
+from a package index. The Forms tools do not send telemetry to a remote service.
+
+## Local settings and files
+
+| Purpose | Settings and effects |
+| --- | --- |
+| Keyboard mode | `ATTUNE_FORMS_KEYBOARD_MODE` or the legacy `ATTUNE_KEYBOARD_MODE` overrides the project preference. Otherwise Forms reads `keyboard_mode` from `attune-forms.config.json` or the legacy `attune.config.json` in its working directory. |
+| Event journal | Local logging is on by default. Set `ATTUNE_FORMS_TELEMETRY=0` or `DO_NOT_TRACK=1` in the server process to disable it. Forms also recognizes the legacy `ATTUNE_FORM_TELEMETRY` setting. |
+| State directory | Set `ATTUNE_FORMS_HOME` to choose the directory. Forms otherwise uses `ATTUNE_HOME`, an existing `~/.attune`, or `$XDG_STATE_HOME/attune-forms`, in that order. When `XDG_STATE_HOME` is unset, its default is `~/.local/state`. |
+
+The journal at `telemetry/form_events.jsonl` records events such as rendering
+and submission. Records can include timestamps, form and workspace IDs,
+routing decisions, counts, durations, and workspace action names. Keep
+sensitive information out of those identifiers. The form submission record
+does not contain the user's answers. When the journal reaches 5 MiB, Forms
+moves it to a dated sibling and starts a new journal. With logging enabled,
+Forms can also write `telemetry/keyboard_hint_shown` when it first shows a
+keyboard-mode hint.
+
+## Directory icon
+
+The 512 × 512 PNG uses the existing Attune mark from Smart AI Memory's
+[public site](https://attune-ai.dev/favicon.svg). It is a PNG rendering of
+the [original SVG](https://github.com/Smart-AI-Memory/attune-ai/blob/0a0d7fff568aa64743d984dadd28025a1f51d4eb/attune-ai-dev/favicon.svg)
+in the organization's [Apache-2.0 source repository](https://github.com/Smart-AI-Memory/attune-ai/blob/0a0d7fff568aa64743d984dadd28025a1f51d4eb/LICENSE).

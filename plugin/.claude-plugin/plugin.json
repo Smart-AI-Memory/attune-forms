@@ -1,5 +1,6 @@
 {
   "name": "attune-forms",
+  "icon": "./.claude-plugin/icon.png",
   "version": "1.0.0",
   "description": "Structured agent-user communication \u2014 validated forms, decision cards, pushback, progress reports, deliberation, triage boards, confirm gates, rankings, and assumption reviews via the attune-forms MCP server.",
   "author": {

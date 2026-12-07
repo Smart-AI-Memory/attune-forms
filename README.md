@@ -425,6 +425,9 @@ preview on its own to test the full-width layout and submit an example.
 
 ## Host integration seams
 
+See [Claude plugin data and permissions](plugin/DATA_USE.md) for the local
+server’s data flow, settings, and telemetry controls.
+
 Workflow-bound intake templates need two host hooks:
 
 ```python
