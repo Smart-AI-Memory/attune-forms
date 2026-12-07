@@ -4,7 +4,9 @@ Attune Forms runs a local MCP server. The host sends form definitions and
 responses to the server over standard input and output. The server returns
 rendered forms and validated answers to that host. When Forms asks a question
 through native MCP elicitation, the current host displays it and returns the
-user's response.
+user's response. The Forms skill limits submissions to the displayed fields
+and the user's intended answers. It tells the agent to exclude unrelated
+private context, process settings, and credentials.
 
 Forms requires no API key, account, or OAuth connection. The plugin manifest
 lists the publisher's public contact email. The Forms tools do not use that

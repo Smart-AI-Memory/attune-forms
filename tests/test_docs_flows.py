@@ -36,6 +36,7 @@ mention.
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -191,7 +192,7 @@ def test_render_returns_an_admissible_payload_to_send_as_is():
     result = render({"form": FORM})
 
     assert result["host_question_admissible"] is True
-    # "already ordered and headed — send it as-is"
+    # The host receives the questions in their rendered order.
     questions = result["host_question"]["questions"]
     assert [q["question"] for q in questions] == ["Which approach?", "Which lanes?"]
     assert all(q["header"] for q in questions)
@@ -206,10 +207,37 @@ def test_an_inadmissible_form_says_what_the_host_cannot_carry():
     assert "host_question" not in result
 
 
+@flow("assumption-review-minimal-answers")
+def test_documented_review_uses_only_the_rulings_and_requested_edit():
+    anchor = "<!-- flow: assumption-review-minimal-answers -->"
+    example = _SKILL.split(anchor, 1)[1].split("```json", 1)[1].split("```", 1)[0]
+    answers = json.loads(example)
+    assert set(answers) == {"review.runtime", "review.rollout", "review.rollout.text"}
+    form = {
+        "title": "Review assumptions",
+        "fields": [
+            {
+                "id": "review",
+                "text": "Which assumptions hold?",
+                "type": "assumption_review",
+                "assumptions": [
+                    {"id": "runtime", "label": "Keep the current runtime"},
+                    {"id": "rollout", "label": "Launch for all users"},
+                ],
+            }
+        ],
+    }
+    result = collect({"form": form, "answers": answers})
+    assert result["success"]
+    assert result["responses"] == {
+        "review": {"runtime": "accept", "rollout": {"edit": "Start with a pilot."}}
+    }
+
+
 @flow("host-question-collect")
-def test_the_raw_reply_goes_straight_back_as_host_response():
-    # "Send the host's raw reply straight back ... as host_response" —
-    # display labels, not option ids; the caller maps nothing.
+def test_the_host_prompt_answer_map_goes_back_as_host_response():
+    # The host supplies display labels. The caller sends this prompt's
+    # question keys and replies, without remapping them to option IDs.
     result = collect(
         {
             "form": FORM,

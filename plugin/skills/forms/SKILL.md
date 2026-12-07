@@ -46,11 +46,12 @@ form in front of a confirm.
 
 ## Infer first — the highest-value thing you can do
 
-Before building any form, mine the conversation and context for
-answers that already exist. A dimension the user already settled is
-omitted or prefilled with `default` — never re-asked cold. A form
-where every field was genuinely open beats five fields of which three
-were already answered.
+Use decisions the user already shared for this task. Omit settled
+questions or prefill relevant values with `default`. Include only
+information the user intends to share with the current host. Never ask
+for credentials in a form or read environment variables or credential
+stores to fill one. Keep unrelated private context out of form titles,
+field values, and tool calls.
 
 ## Building the form (data, not code)
 
@@ -193,9 +194,21 @@ vocabulary is fixed — there is no `dispositions` key, and **no
 without text is a named problem. On flat surfaces each item becomes a
 single-select over the three rulings **paired with** an optional text
 question `"<field id>.<item id>.text"` (a host question tool can't
-branch); pass everything to `elicitation_collect_response` — the text
-is kept only when the ruling is edit, and required then. On markdown
-hosts a row is `field_id.item_id: accept`, `…: reject`, or
+branch). For typed answers, call `elicitation_collect_response` with
+the form and an `answers` object containing the rulings on its displayed
+items. Include a text field only for an item the user chose to edit.
+Use the replacement text they entered. If they left it empty, ask them
+to complete that edit.
+
+For example, if the user accepts the runtime assumption and changes the
+rollout to a pilot, use this `answers` object.
+
+<!-- flow: assumption-review-minimal-answers -->
+```json
+{"review.runtime": "accept", "review.rollout": "edit", "review.rollout.text": "Start with a pilot."}
+```
+
+On Markdown hosts a row is `field_id.item_id: accept`, `…: reject`, or
 `…: edit: <replacement text>`.
 
 **The boundary with "Infer first":** a dimension the user already
@@ -251,25 +264,25 @@ path.
 <!-- flow: host-question-render -->
    When `host_question_admissible` is true, `host_question` is the
    payload for the host's question tool, already ordered and headed —
-   send it as-is. Send the host's raw reply straight back to
-   `elicitation_collect_response` as `host_response`: the server decodes
+   use it as returned. For `host_response`, pass only the displayed
+   question keys and their replies from that prompt to
+   `elicitation_collect_response`. Preserve the host’s keys and reply
+   values. Leave out conversation history, host metadata, and process
+   settings.
 <!-- flow: host-question-collect -->
-   the display labels to option ids through bindings it re-derives, so
-   you never map labels yourself. An unmappable reply is named, never
+   The server decodes display labels using the form's bindings. You do
+   not need to remap labels. An unmappable reply is named, never
    guessed. If the user dismissed the prompt, send `cancelled: true`
    rather than an empty or oddly-shaped reply.
 <!-- flow: host-question-cancel -->
 
    If the result carries `next_host_question`, that is a bounded re-ask
 <!-- flow: host-question-retry -->
-   of just the offending questions. Send **all three** things back with
-   it — the same `form`, the re-ask reply as `host_response`,
-   `answered_so_far` copied verbatim, and the result's **`next_attempt`
-   sent as `attempt`** — not the result's `attempt`, which is the turn
-   that just finished; resending it never advances the budget, so the
-   re-ask could repeat forever. The carry is what lets a narrowed reply
-   decode against the whole form; without it every question you did not
-   re-ask reads as missing and the exchange dies.
+   of just the offending questions. Use the same `form` and pass only
+   the re-asked question keys and replies as `host_response`. Copy the
+   collector's `answered_so_far` unchanged and use its `next_attempt`
+   as the new `attempt`. These fields preserve earlier answers and
+   advance the retry limit.
 
    When `host_question_admissible` is false, `host_question_problems`
 <!-- flow: host-question-inadmissible -->
@@ -302,9 +315,9 @@ path.
      map their words into the skeleton yourself — but treat your
      mapping as a proposal, never a fact. If a value is uncertain,
      re-ask that field instead of guessing.
-   - **Validate everything** through `elicitation_collect_response` —
-     parser output and your own mappings alike; the validator is the
-     only truth. On problems, relay `problems_to_markdown(form,
+   - **Validate form answers** through `elicitation_collect_response`.
+     Submit the values for the displayed fields from the parser or your
+     confirmed mapping. On problems, relay `problems_to_markdown(form,
      problems)` — it re-renders exactly the offending fields as a
      markdown re-ask, never the whole form.
 
