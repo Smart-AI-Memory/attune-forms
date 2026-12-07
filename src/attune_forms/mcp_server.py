@@ -408,6 +408,21 @@ def _workspace_response_schema() -> dict[str, Any]:
     }
 
 
+def _form_tool_annotations(title: str) -> types.ToolAnnotations:
+    """Describe the maximum local effects of a call, including nested forms."""
+    # Parsing a form can append a telemetry event on every call. Even workspace
+    # actions can contain forms. Rotation moves the current log out of its live
+    # path, so these tools cannot promise strictly additive file operations.
+    # Native elicitation addresses only the client on this MCP session.
+    return types.ToolAnnotations(
+        title=title,
+        readOnlyHint=False,
+        destructiveHint=True,
+        idempotentHint=False,
+        openWorldHint=False,
+    )
+
+
 def tool_definitions(*, mcp_apps: bool = False) -> list[types.Tool]:
     """The mirrored tools (names/schemas match attune-ai\'s server)."""
     form = _form_schema()
@@ -418,6 +433,7 @@ def tool_definitions(*, mcp_apps: bool = False) -> list[types.Tool]:
     return [
         types.Tool(
             name="elicitation_render_form",
+            annotations=_form_tool_annotations("Render a question form"),
             description=(
                 "Validate a declarative form and return it projected onto "
                 "the host's own question control. Returns {success, "
@@ -440,6 +456,7 @@ def tool_definitions(*, mcp_apps: bool = False) -> list[types.Tool]:
         ),
         types.Tool(
             name="elicitation_render_widget",
+            annotations=_form_tool_annotations("Render a form widget"),
             description=(
                 "Render a declarative form as inline HTML for a widget "
                 "surface. Returns {success, html, title, field_ids} — the "
@@ -462,6 +479,7 @@ def tool_definitions(*, mcp_apps: bool = False) -> list[types.Tool]:
         ),
         types.Tool(
             name="elicitation_collect_response",
+            annotations=_form_tool_annotations("Validate form answers"),
             description=(
                 "Validate the user's answers against a declarative form. "
                 "Enforces required fields and option membership — returns "
@@ -502,6 +520,7 @@ def tool_definitions(*, mcp_apps: bool = False) -> list[types.Tool]:
         ),
         types.Tool(
             name="elicitation_ask",
+            annotations=_form_tool_annotations("Ask the user to complete a form"),
             description=(
                 "Render a declarative form as a NATIVE MCP elicitation "
                 "dialog and return validated answers in one call. If the "
@@ -520,6 +539,7 @@ def tool_definitions(*, mcp_apps: bool = False) -> list[types.Tool]:
         ),
         types.Tool(
             name="elicitation_render_workspace",
+            annotations=_form_tool_annotations("Render a command workspace"),
             description=(
                 "Validate one command-workspace view and render equivalent "
                 "widget HTML and portable Markdown. An optional action binding "
@@ -540,6 +560,7 @@ def tool_definitions(*, mcp_apps: bool = False) -> list[types.Tool]:
         ),
         types.Tool(
             name="elicitation_collect_workspace_action",
+            annotations=_form_tool_annotations("Validate a workspace action"),
             description=(
                 "Validate a workspace action against the exact rendered view "
                 "and optional revision/hash/nonce binding. Returns only a "
