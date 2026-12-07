@@ -8,10 +8,10 @@ follow [SemVer](https://semver.org/).
 
 ### Fixed
 
-- The Claude Code plugin now starts the Forms version in its manifest.
-  If your package index is missing that release, startup reports a
-  resolution error. Make the matching release available in the index
-  before reconnecting the server.
+- The Claude Code plugin now starts its bundled Python entry point with
+  a uv lockfile that pins Forms and its dependencies. Install Python
+  3.10 or later and uv, and allow access to the locked PyPI wheels or
+  prepopulate an approved uv cache.
 
 ## [1.0.0] — 2026-12-04
 

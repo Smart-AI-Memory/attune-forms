@@ -9,7 +9,13 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
+
+if sys.version_info >= (3, 11):
+    import tomllib
+else:
+    import tomli as tomllib  # pytest's TOML reader on Python 3.10
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,12 +35,36 @@ def test_plugin_manifest_matches_pyproject() -> None:
 def test_plugin_mcp_launcher_pins_release_version() -> None:
     config = json.loads((ROOT / "plugin/.mcp.json").read_text(encoding="utf-8"))
     server = config["mcpServers"]["attune-forms"]
-    assert server["command"] == "uvx"
-    assert server["args"] == [
-        "--from",
-        f"attune-forms[mcp]=={_pyproject_version()}",
-        "attune-forms-mcp",
-    ]
+    project_arg = "${CLAUDE_PLUGIN_ROOT}/server"
+    assert server == {
+        "command": "uv",
+        "args": [
+            "run",
+            "--locked",
+            "--isolated",
+            "--no-build",
+            "--no-python-downloads",
+            "--project",
+            project_arg,
+            f"{project_arg}/main.py",
+        ],
+    }
+    project = ROOT / "plugin/server"
+    assert (project / "main.py").is_file()
+    manifest = tomllib.loads((project / "pyproject.toml").read_text(encoding="utf-8"))
+    version = _pyproject_version()
+    assert manifest["project"]["dependencies"] == [f"attune-forms[mcp]=={version}"]
+
+    lock = tomllib.loads((project / "uv.lock").read_text(encoding="utf-8"))
+    (forms,) = [package for package in lock["package"] if package["name"] == "attune-forms"]
+    assert forms["version"] == version
+    for package in lock["package"]:
+        if package["name"] == manifest["project"]["name"]:
+            continue
+        assert package["source"] == {"registry": "https://pypi.org/simple"}
+        assert package["wheels"], package["name"]
+        for wheel in package["wheels"]:
+            assert re.fullmatch(r"sha256:[0-9a-f]{64}", wheel["hash"]), wheel["url"]
 
 
 def test_marketplace_manifest_matches_pyproject() -> None:

@@ -6,19 +6,25 @@ release review with a choice of release channel, a verification checklist,
 and an optional note. You can also use a decision card to compare
 options or a progress report to choose which blocker to address.
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
-make its `uvx` command available on the path that Claude Code uses. Add
-the marketplace and install the plugin:
+Install Python 3.10 or later and
+[uv](https://docs.astral.sh/uv/getting-started/installation/). Make
+them available on the path that Claude Code uses. Add the marketplace
+and install the plugin.
 
 ```sh
 claude plugin marketplace add Smart-AI-Memory/attune-forms
 claude plugin install attune-forms@attune-forms
 ```
 
-The plugin starts a local MCP server at the Forms version declared in
-its manifest. Your configured Python package index must provide the
-matching release and its dependencies. The MCP initialization response
-reports the running Forms version in `serverInfo.version`.
+At startup, `uv run --locked` runs the bundled `server/main.py` entry
+point in a temporary environment. The bundled `server/uv.lock` records
+the exact Forms release, dependencies and SHA-256 wheel hashes. The
+first launch needs access to the locked PyPI wheels. Later launches
+can reuse the uv cache. Use an approved cache or the standalone MCP
+installation if your organization restricts PyPI access. The launcher
+disables source builds and interpreter downloads. A stale lock or
+unavailable compatible wheel stops startup. The MCP initialization
+response reports the running Forms version in `serverInfo.version`.
 
 Hosts with MCP Apps support can display an interactive widget. Other
 hosts can use native questions for forms they can represent, or present

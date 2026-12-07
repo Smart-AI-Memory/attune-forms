@@ -1,11 +1,16 @@
 {
   "mcpServers": {
     "attune-forms": {
-      "command": "uvx",
+      "command": "uv",
       "args": [
-        "--from",
-        "attune-forms[mcp]==1.0.0",
-        "attune-forms-mcp"
+        "run",
+        "--locked",
+        "--isolated",
+        "--no-build",
+        "--no-python-downloads",
+        "--project",
+        "${CLAUDE_PLUGIN_ROOT}/server",
+        "${CLAUDE_PLUGIN_ROOT}/server/main.py"
       ]
     }
   }

@@ -165,7 +165,8 @@ fallback that matches their advertised capabilities.
 
 ## Install
 
-**Install the Claude Code plugin** with [uv](https://docs.astral.sh/uv/getting-started/installation/) available on your PATH.
+**Install the Claude Code plugin.** Install Python 3.10 or later and
+[uv](https://docs.astral.sh/uv/getting-started/installation/) on your PATH.
 
 ```bash
 claude plugin marketplace add Smart-AI-Memory/attune-forms
@@ -176,11 +177,14 @@ The plugin teaches the session the forms discipline (the `forms` skill)
 and serves six MCP tools — `elicitation_render_form`,
 `elicitation_render_widget`, `elicitation_collect_response`,
 `elicitation_ask`, `elicitation_render_workspace`, and
-`elicitation_collect_workspace_action` — from this package via `uvx`.
+`elicitation_collect_workspace_action` — from this package.
 
-The plugin requests the Forms version in its manifest. If your package
-index lacks that version, startup fails. Make the matching release
-available in your configured index and reconnect the server.
+The plugin starts the bundled Python entry point with `uv run --locked`.
+The lockfile records exact package versions and wheel hashes from PyPI.
+On first use, uv needs access to those wheels. It uses an installed
+Python interpreter and a temporary environment. If a verified wheel is
+unavailable for your platform, startup fails. See the
+[plugin setup guide](plugin/README.md) for details.
 
 Every form-taking tool also takes `template` + `slots`: a stored template is cast,
 validated, and rendered server-side in one call, so the form never transits
