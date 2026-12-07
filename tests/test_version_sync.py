@@ -35,27 +35,34 @@ def test_plugin_manifest_matches_pyproject() -> None:
 def test_plugin_mcp_launcher_pins_release_version() -> None:
     config = json.loads((ROOT / "plugin/.mcp.json").read_text(encoding="utf-8"))
     server = config["mcpServers"]["attune-forms"]
-    project_arg = "${CLAUDE_PLUGIN_ROOT}/server"
+    project_arg = "${CLAUDE_PLUGIN_ROOT}"
     assert server == {
         "command": "uv",
         "args": [
             "run",
-            "--locked",
-            "--isolated",
-            "--no-build",
-            "--no-python-downloads",
+            "--directory",
+            project_arg,
             "--project",
             project_arg,
-            f"{project_arg}/main.py",
+            "--frozen",
+            "--isolated",
+            "--no-dev",
+            "--no-build",
+            "--no-config",
+            "--no-python-downloads",
+            f"{project_arg}/server/main.py",
         ],
     }
-    project = ROOT / "plugin/server"
-    assert (project / "main.py").is_file()
+    project = ROOT / "plugin"
+    entry = (project / "server/main.py").read_text(encoding="utf-8")
+    assert "# /// script" not in entry
     manifest = tomllib.loads((project / "pyproject.toml").read_text(encoding="utf-8"))
+    assert "build-system" not in manifest
     version = _pyproject_version()
     assert manifest["project"]["dependencies"] == [f"attune-forms[mcp]=={version}"]
 
     lock = tomllib.loads((project / "uv.lock").read_text(encoding="utf-8"))
+    assert lock["requires-python"] == manifest["project"]["requires-python"]
     (forms,) = [package for package in lock["package"] if package["name"] == "attune-forms"]
     assert forms["version"] == version
     for package in lock["package"]:

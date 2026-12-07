@@ -16,14 +16,15 @@ claude plugin marketplace add Smart-AI-Memory/attune-forms
 claude plugin install attune-forms@attune-forms
 ```
 
-At startup, `uv run --locked` runs the bundled `server/main.py` entry
-point in a temporary environment. The bundled `server/uv.lock` records
+At startup, `uv run --frozen` runs the bundled `server/main.py` entry
+point in a temporary environment. The bundled `uv.lock` records
 the exact Forms release, dependencies and SHA-256 wheel hashes. The
-first launch needs access to the locked PyPI wheels. Later launches
-can reuse the uv cache. Use an approved cache or the standalone MCP
-installation if your organization restricts PyPI access. The launcher
-disables source builds and interpreter downloads. A stale lock or
-unavailable compatible wheel stops startup. The MCP initialization
+first launch needs the locked PyPI wheels. Later launches can reuse
+the uv cache. The launcher ignores uv configuration files and disables
+source builds and interpreter downloads. If your organization requires
+a private mirror, use an approved, prepopulated cache or the standalone
+MCP installation. An unavailable compatible wheel stops startup.
+Forms reads project preferences from Claude Code's project directory. The MCP initialization
 response reports the running Forms version in `serverInfo.version`.
 
 Hosts with MCP Apps support can display an interactive widget. Other

@@ -19,6 +19,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pipx run pre-commit run --all-files --show-diff-on-failure
+      - name: Check the frozen plugin lock against its project
+        run: pipx run --spec uv==0.9.22 uv lock --check --project plugin --no-config --no-python-downloads --offline
 
   test:
     runs-on: ${{ matrix.os }}
