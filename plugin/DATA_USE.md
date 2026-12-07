@@ -13,7 +13,9 @@ lists the publisher's public contact email. The Forms tools do not use that
 address to authenticate. Claude Code supplies `${CLAUDE_PLUGIN_ROOT}` to
 locate the bundled server. On first launch, uv can download the locked
 Python wheels from PyPI. The Forms tools do not send telemetry to a remote
-service.
+service. If Claude Code supplies an absolute project path in
+`CLAUDE_PROJECT_DIR`, the launcher changes to that directory so Forms can
+read the project's keyboard preference.
 
 ## Local settings and files
 
