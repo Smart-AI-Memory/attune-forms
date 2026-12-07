@@ -6,11 +6,8 @@ which attune-forms it was talking to was told "1.30.0", the SDK's
 number, under this package's name. The package had no ``__version__``
 either, so there was no answer available from Python.
 
-That matters here more than in most libraries. attune-forms ships
-default-on and unpinned (``uvx --from 'attune-forms[mcp]'``, no
-constraint), so several versions can be resolved on one machine at once
-and the running one is whichever uvx last materialized. Undetectable
-version skew turns every behavior question into a guess.
+Several Forms installations can coexist on one machine. The MCP
+handshake identifies the package that the host actually started.
 """
 
 from __future__ import annotations

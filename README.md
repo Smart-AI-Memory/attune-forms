@@ -165,7 +165,7 @@ fallback that matches their advertised capabilities.
 
 ## Install
 
-**As a Claude Code plugin** (skill + MCP server, no Python setup):
+**Install the Claude Code plugin** with [uv](https://docs.astral.sh/uv/getting-started/installation/) available on your PATH.
 
 ```bash
 claude plugin marketplace add Smart-AI-Memory/attune-forms
@@ -176,8 +176,13 @@ The plugin teaches the session the forms discipline (the `forms` skill)
 and serves six MCP tools — `elicitation_render_form`,
 `elicitation_render_widget`, `elicitation_collect_response`,
 `elicitation_ask`, `elicitation_render_workspace`, and
-`elicitation_collect_workspace_action` — from this package via `uvx`. Every
-form-taking tool also takes `template` + `slots`: a stored template is cast,
+`elicitation_collect_workspace_action` — from this package via `uvx`.
+
+The plugin requests the Forms version in its manifest. If your package
+index lacks that version, startup fails. Make the matching release
+available in your configured index and reconnect the server.
+
+Every form-taking tool also takes `template` + `slots`: a stored template is cast,
 validated, and rendered server-side in one call, so the form never transits
 the agent's context. Decision cards,
 pushback cards, progress forms, deliberation cards, triage boards,
@@ -198,11 +203,11 @@ mkdir -p ~/.codex/skills/forms && curl -fsSL https://raw.githubusercontent.com/S
 ```
 
 **In any other MCP client** (Antigravity, Gemini CLI, Cursor, …) — add
-the server to the client's MCP config. This JSON is the plugin's own
-`.mcp.json`, verbatim:
+the following server to the client's MCP config. It uses the same
+version pin as the Claude Code plugin.
 
 ```json
-{"mcpServers": {"attune-forms": {"command": "uvx", "args": ["--from", "attune-forms[mcp]", "attune-forms-mcp"]}}}
+{"mcpServers": {"attune-forms": {"command": "uvx", "args": ["--from", "attune-forms[mcp]==1.0.0", "attune-forms-mcp"]}}}
 ```
 
 Agents that read the `.agents/skills/` convention (Antigravity, Codex
@@ -223,13 +228,9 @@ Linux/macOS/Windows. Apache 2.0.
 
 ### Pinning a version
 
-Every install line above resolves the **newest** release, and the package
-has no feature flags, so a new version takes effect as soon as it is
-resolved. That is deliberate — one step from install to working — but it
-means a behavior change reaches every host at once. Pin when you need a
-version to hold still.
-
-The constraint goes inside the `--from` spec, not after the entry point:
+The Claude Code plugin already pins the MCP runtime to its own version.
+For a standalone installation, put the exact version in the package
+requirement. With `uvx`, pass the requirement to `--from`.
 
 ```bash
 pip install 'attune-forms==1.0.0'
@@ -237,20 +238,9 @@ uvx --from 'attune-forms[mcp]==1.0.0' attune-forms-mcp
 codex mcp add attune-forms -- uvx --from 'attune-forms[mcp]==1.0.0' attune-forms-mcp
 ```
 
-```json
-{"mcpServers": {"attune-forms": {"command": "uvx", "args": ["--from", "attune-forms[mcp]==1.0.0", "attune-forms-mcp"]}}}
-```
-
-**The Claude Code plugin cannot be pinned durably.** Its `.mcp.json`
-lives in a version-keyed cache directory —
-`~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/.mcp.json` — and
-an update installs a *new* version alongside the old one, with its own
-pristine file. An edit you made is not overwritten; it is **orphaned** in
-the previous version's directory, which nothing reads any more. You would
-have to redo it after every update, and the stale file left behind looks
-live. To hold a version, take the server and the skill separately instead
-of installing the plugin — register the pinned server yourself and copy
-the skill from the repository, exactly as the Codex path above does:
+To select and update the server version independently of the Claude Code
+plugin, register a standalone server and install the skill as described
+in the Codex instructions.
 
 ```bash
 claude mcp add attune-forms -- uvx --from 'attune-forms[mcp]==1.0.0' attune-forms-mcp

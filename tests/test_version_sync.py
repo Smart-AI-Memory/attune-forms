@@ -1,7 +1,7 @@
 """The release version and public overview stay synchronized.
 
 pyproject.toml is the source of truth; the plugin manifest and the
-marketplace manifest must match it exactly, and the README must present
+marketplace manifest and MCP launcher must match it exactly. The README must present
 the current version in its public ``What's new`` heading.
 """
 
@@ -24,6 +24,17 @@ def _pyproject_version() -> str:
 def test_plugin_manifest_matches_pyproject() -> None:
     plugin = json.loads((ROOT / "plugin/.claude-plugin/plugin.json").read_text(encoding="utf-8"))
     assert plugin["version"] == _pyproject_version()
+
+
+def test_plugin_mcp_launcher_pins_release_version() -> None:
+    config = json.loads((ROOT / "plugin/.mcp.json").read_text(encoding="utf-8"))
+    server = config["mcpServers"]["attune-forms"]
+    assert server["command"] == "uvx"
+    assert server["args"] == [
+        "--from",
+        f"attune-forms[mcp]=={_pyproject_version()}",
+        "attune-forms-mcp",
+    ]
 
 
 def test_marketplace_manifest_matches_pyproject() -> None:

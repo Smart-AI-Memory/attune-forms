@@ -4,7 +4,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "attune-forms[mcp]",
+        "attune-forms[mcp]==1.0.0",
         "attune-forms-mcp"
       ]
     }

@@ -6,6 +6,13 @@ follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The Claude Code plugin now starts the Forms version in its manifest.
+  If your package index is missing that release, startup reports a
+  resolution error. Make the matching release available in the index
+  before reconnecting the server.
+
 ## [1.0.0] — 2026-12-04
 
 ### Changed

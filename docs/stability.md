@@ -159,10 +159,9 @@ above.
 The package has no feature flags. It reads six environment variables —
 `ATTUNE_FORMS_KEYBOARD_MODE`, the telemetry opt-outs, and the data-home
 resolution — and none of them gates a feature. New behavior is live the
-moment the code loads. Installs are unpinned: the shipped `.mcp.json`,
-the `codex mcp add` line and the generic-client JSON are all
-`uvx --from 'attune-forms[mcp]' attune-forms-mcp`, so hosts take the
-newest release on re-resolution.
+moment the code loads. The Claude Code plugin pins its MCP server to
+the plugin release. Standalone installations select the version using
+their package requirement and configured indexes.
 
 This is deliberate. The consumer is usually an agent or a host, not a
 person reading release notes; a flag most callers never flip is surface
@@ -190,12 +189,9 @@ of a flag:
 1. A `### Changed` entry naming the *observable* difference, not just the
    internal one, and stating explicitly whether action is required.
 2. A pinned-install line in the README for consumers who need to hold a
-   version (`attune-forms[mcp]==X.Y.Z`). The plugin default stays
-   unpinned; the escape hatch exists for the caller who wants it. This
-   landed in the README's "Pinning a version" section, and
-   `test_readme_pinned_examples_match_pyproject` keeps the examples on
-   the current release — a stale pin teaches a reader to hold the wrong
-   version.
+   version (`attune-forms[mcp]==X.Y.Z`). The README's "Pinning a version"
+   section covers standalone callers. The release version tests check the
+   plugin launcher and the README examples against `pyproject.toml`.
 
 A dependency range ending in `<1.0` selects only 0.x releases. To hold
 an installation at an exact version, use the README's pinned examples.
