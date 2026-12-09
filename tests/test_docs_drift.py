@@ -12,8 +12,10 @@ grammar and its documentation disagree.
 
 from __future__ import annotations
 
+import json
 import os
 import re
+import struct
 from pathlib import Path
 
 from attune_forms import __all__ as _public_names
@@ -139,3 +141,31 @@ def test_no_changelog_version_repeats_a_section_heading() -> None:
         headings = re.findall(r"^### (.+)$", block, flags=re.M)
         duplicates = sorted({h for h in headings if headings.count(h) > 1})
         assert not duplicates, f"[{version}] repeats section heading(s) {duplicates}"
+
+
+def test_claude_directory_icon_is_a_square_png_inside_the_plugin() -> None:
+    plugin = _ROOT / "plugin"
+    manifest = json.loads((plugin / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    assert manifest["icon"] == "./.claude-plugin/icon.png"
+    data = (plugin / manifest["icon"]).read_bytes()
+    assert len(data) < 2_000_000
+    assert data[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"
+    width, height = struct.unpack(">II", data[16:24])
+    assert 512 <= width == height <= 2048
+
+
+def test_claude_directory_links_identify_forms_docs_and_publisher_contacts() -> None:
+    plugin = _ROOT / "plugin"
+    manifest = json.loads((plugin / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    expected = {
+        "documentationUrl": "https://github.com/Smart-AI-Memory/attune-forms/blob/main/README.md",
+        "supportUrl": "https://smartaimemory.com/contact/",
+        "privacyPolicyUrl": "https://smartaimemory.com/privacy/",
+    }
+    docs = (plugin / "README.md").read_text(encoding="utf-8")
+    data_use = (plugin / "DATA_USE.md").read_text(encoding="utf-8")
+    assert {key: manifest[key] for key in expected} == expected
+    assert expected["documentationUrl"] in docs
+    assert expected["supportUrl"] in docs
+    assert expected["privacyPolicyUrl"] in data_use
+    assert "(DATA_USE.md)" in docs

@@ -6,6 +6,9 @@ release review with a choice of release channel, a verification checklist,
 and an optional note. You can also use a decision card to compare
 options or a progress report to choose which blocker to address.
 
+Read the [Attune Forms documentation](https://github.com/Smart-AI-Memory/attune-forms/blob/main/README.md)
+for supported fields, examples, and installation options.
+
 Install Python 3.10 or later and
 [uv](https://docs.astral.sh/uv/getting-started/installation/). Make
 them available on the path that Claude Code uses. Add the marketplace
@@ -29,6 +32,8 @@ response reports the running Forms version in `serverInfo.version`.
 
 Hosts with MCP Apps support can display an interactive widget. Other
 hosts can use native questions for forms they can represent, or present
-the questions in Markdown. See the
-[Forms documentation](https://github.com/Smart-AI-Memory/attune-forms)
-for the supported fields and rendering options.
+the questions in Markdown.
+
+Read [Data and permissions](DATA_USE.md) to see which local settings the
+server reads, where it keeps its event journal, and how to turn off logging
+and remove past records. For help, [contact Smart AI Memory](https://smartaimemory.com/contact/).
