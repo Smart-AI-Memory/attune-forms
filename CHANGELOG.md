@@ -6,6 +6,13 @@ follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The Claude Code plugin now starts its bundled Python entry point with
+  a uv lockfile that pins Forms and its dependencies. Install Python
+  3.10 or later and uv, and allow access to the locked PyPI wheels or
+  prepopulate an approved uv cache.
+
 ## [1.0.0] — 2026-12-04
 
 ### Changed

@@ -17,9 +17,8 @@ template path, spec R5.2): the server loads the stored template, casts
 the slots, validates and renders in ONE call, so neither the form schema
 nor the HTML transits the agent's context. Exactly one of the two must be
 given; ``slots`` is only meaningful with ``template``.
-Launch: ``attune-forms-mcp`` (console script) or
-``uvx --from 'attune-forms[mcp]' attune-forms-mcp`` — the exact command
-a plugin ``.mcp.json`` carries.
+Start the installed server with the ``attune-forms-mcp`` console script.
+The Claude Code launch command and version pin live in ``plugin/.mcp.json``.
 
 Copyright 2026 Smart-AI-Memory
 Licensed under Apache 2.0

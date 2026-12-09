@@ -1,9 +1,7 @@
 """The behavior record is the maintainer-side half of default-on.
 
-attune-forms ships enabled, unpinned, with no feature flags, and a
-plugin user cannot pin their way out of a change. So a behavior change
-to promised surface has to be caught here, before release, rather than
-by a consumer afterwards.
+Consumers pick up behavior changes when they upgrade. Check the stable
+surface before releasing a change.
 
 ``test_the_stable_behavior_has_not_moved`` compares the live record with
 ``tests/data/stable-behavior.json`` and names the key that moved. Update

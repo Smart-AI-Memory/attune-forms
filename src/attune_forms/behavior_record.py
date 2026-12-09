@@ -3,14 +3,9 @@
 ``stability.py`` says which names are promised. This says what they
 *do* — so a behavior change to promised surface cannot land silently.
 
-attune-forms ships default-on and unpinned: hosts launch it through
-``uvx --from 'attune-forms[mcp]'`` with no version constraint, and the
-package has no feature flags. That is deliberate, and it is worth
-keeping — install-to-working in one step. But it means a behavior change
-reaches every consumer at once, and a plugin user cannot pin their way
-out of it. The protection therefore belongs on the maintainer's side of
-the release, not the user's: this record fails CI before a change ships
-rather than asking users to notice afterwards.
+Forms has no feature flags. When consumers upgrade, they pick up new
+behavior immediately. This record lets maintainers check the stable
+contract before releasing those changes.
 
 **Digest the contract, not the paint.** A golden test over rendered
 bytes breaks on every CSS tweak, gets muted, and ends up worse than
